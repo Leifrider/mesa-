@@ -1,0 +1,2719 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mesaí — Sistema de Comanda Digital &amp; Delivery Retrô</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       VARIÁVEIS DE TEMA EXCLUSIVAS: CARVÃO (#252527) E CREME RETRÔ
+       ========================================================================== */
+    :root,
+    [data-theme="default"] {
+      --bg-app: #252527;
+      --bg-sidebar: #1D1D1F;
+      --bg-surface: #2F2B29;
+      --bg-card: #F5EFE6;
+      --bg-card-alt: #EBE1D3;
+      --primary: #E86A24;
+      --primary-hover: #FF7A2F;
+      --primary-text: #FFFFFF;
+      --secondary: #5C3A21;
+      --secondary-light: #7A4E2D;
+      --accent-badge: #D99B26;
+      --text-main: #F5EFE6;
+      --text-muted: #C2B6A8;
+      --text-on-card: #252527;
+      --text-on-card-muted: #5C4D42;
+      --border-color: #141415;
+      --border-subtle: #4A3728;
+      --shadow-hard: 4px 4px 0px #141415;
+      --shadow-hard-sm: 2px 2px 0px #141415;
+    }
+
+    [data-theme="cream"] {
+      --bg-app: #F4ECE1;
+      --bg-sidebar: #4A2C18;
+      --bg-surface: #E8DDD0;
+      --bg-card: #FFFDF9;
+      --bg-card-alt: #F3E9DC;
+      --primary: #E86A24;
+      --primary-hover: #D45814;
+      --primary-text: #FFFFFF;
+      --secondary: #5C3A21;
+      --secondary-light: #7D5132;
+      --accent-badge: #C88A1E;
+      --text-main: #252527;
+      --text-muted: #5C4E44;
+      --text-on-card: #252527;
+      --text-on-card-muted: #66564B;
+      --border-color: #2B1A0E;
+      --border-subtle: #C9B8A6;
+      --shadow-hard: 4px 4px 0px #2B1A0E;
+      --shadow-hard-sm: 2px 2px 0px #2B1A0E;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .font-retro {
+      font-family: 'Fraunces', serif;
+      letter-spacing: -0.02em;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .retro-box {
+      background-color: var(--bg-card);
+      color: var(--text-on-card);
+      border: 2px solid var(--border-color);
+      box-shadow: var(--shadow-hard);
+      border-radius: 10px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.25s ease;
+    }
+
+    .retro-box-dark {
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      border: 2px solid var(--border-color);
+      box-shadow: var(--shadow-hard);
+      border-radius: 10px;
+    }
+
+    .retro-btn {
+      border: 2px solid var(--border-color);
+      box-shadow: var(--shadow-hard-sm);
+      border-radius: 8px;
+      font-weight: 700;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .retro-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px var(--border-color);
+    }
+
+    .retro-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--border-color);
+    }
+
+    .retro-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .retro-btn-primary {
+      background-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .retro-btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .retro-btn-secondary {
+      background-color: var(--secondary);
+      color: #F5EFE6;
+    }
+
+    .retro-btn-secondary:hover:not(:disabled) {
+      background-color: var(--secondary-light);
+    }
+
+    .retro-input {
+      background-color: #FFFFFF;
+      color: #252527;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-weight: 500;
+      outline: none;
+      transition: box-shadow 0.15s ease;
+    }
+
+    .retro-input:focus {
+      box-shadow: 3px 3px 0px var(--primary);
+    }
+
+    .retro-input:disabled {
+      background-color: #E5E0D8;
+      color: #6B635B;
+      cursor: not-allowed;
+    }
+
+    .ticket-divider {
+      border-top: 2px dashed var(--text-on-card-muted);
+      opacity: 0.45;
+    }
+
+    .sidebar-tab {
+      border: 2px solid transparent;
+      border-radius: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .sidebar-tab:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .sidebar-tab.active {
+      background-color: var(--primary);
+      color: var(--primary-text);
+      border: 2px solid var(--border-color);
+      box-shadow: 3px 3px 0px #000000;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+
+  <!-- TOAST / MENSAGEM DE FEEDBACK -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO DE PRATO (GERENTE / ADM) -->
+  <div id="delete-dish-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="retro-box max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b-2 pb-2.5" style="border-color: var(--border-color);">
+        <span class="font-mono-code text-xs font-bold uppercase px-2 py-0.5 rounded bg-red-600 text-white">Ação Irreversível</span>
+        <button onclick="closeDeleteModal()" class="font-bold text-lg px-2">✕</button>
+      </div>
+      <div>
+        <h3 class="font-retro text-2xl font-black">Confirmar Exclusão do Prato</h3>
+        <p class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-on-card-muted);">
+          Você está prestes a remover <strong id="delete-dish-target-name" class="text-black underline"></strong> do cardápio oficial do <strong>mesaí</strong>.
+        </p>
+      </div>
+      <div class="p-3 rounded-lg border border-red-400 bg-red-50 text-xs text-red-900">
+        Para confirmar a exclusão, digite exatamente <strong class="font-mono-code">EXCLUIR</strong> na caixa abaixo:
+      </div>
+      <div>
+        <input type="text" id="delete-confirm-input" oninput="validateDeleteInput()" class="retro-input w-full font-mono-code uppercase" placeholder="Digite EXCLUIR" />
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeDeleteModal()" class="retro-btn px-4 py-2 text-xs bg-white text-black">Cancelar</button>
+        <button id="confirm-delete-dish-btn" onclick="executeDeleteDish()" disabled class="retro-btn px-4 py-2 text-xs bg-red-600 text-white">
+          Excluir Definitivamente
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE EDIÇÃO DE PREÇO / DESCONTO PERCENTUAL (GERENTE / ADM) -->
+  <div id="discount-dish-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="retro-box max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b-2 pb-2.5" style="border-color: var(--border-color);">
+        <span class="font-mono-code text-xs font-bold uppercase px-2 py-0.5 rounded" style="background-color: var(--primary); color: var(--primary-text);">
+          Gerência de Preço &amp; Promoção
+        </span>
+        <button onclick="closeDiscountModal()" class="font-bold text-lg px-2">✕</button>
+      </div>
+      <div>
+        <h3 id="discount-modal-dish-name" class="font-retro text-2xl font-black">Nome do Prato</h3>
+        <p class="text-xs mt-1" style="color: var(--text-on-card-muted);">
+          Altere o valor fixo base ou ative um desconto percentual automático (aparecerá na aba <strong>Descontos</strong>).
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-mono-code uppercase font-bold mb-1">Valor Fixo Atual (R$)</label>
+          <input type="number" id="modal-base-price" step="0.50" min="1" oninput="previewDiscountCalculation()" class="retro-input w-full font-mono-code font-bold" />
+        </div>
+
+        <div class="p-3 rounded-lg border-2 space-y-3" style="background-color: var(--bg-card-alt); border-color: var(--border-color);">
+          <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" id="modal-discount-active" onchange="previewDiscountCalculation()" class="w-4 h-4 accent-orange-600" />
+            <span class="text-sm font-bold">Ativar Desconto Promocional (%)</span>
+          </label>
+
+          <div id="modal-discount-controls" class="space-y-2">
+            <div class="flex items-center justify-between text-xs font-mono-code">
+              <span>Porcentagem de Desconto:</span>
+              <strong id="modal-discount-percent-label" class="text-base" style="color: var(--primary);">15%</strong>
+            </div>
+            <input type="range" id="modal-discount-percent" min="5" max="70" step="5" value="15" oninput="previewDiscountCalculation()" class="w-full accent-orange-600" />
+          </div>
+        </div>
+
+        <div class="p-3 rounded-lg border border-black/30 flex items-center justify-between bg-white">
+          <span class="text-xs font-mono-code uppercase font-bold">Preço Final ao Cliente:</span>
+          <div class="text-right">
+            <span id="modal-old-price-preview" class="text-xs line-through opacity-60 block font-mono-code"></span>
+            <span id="modal-final-price-preview" class="font-retro text-2xl font-black" style="color: var(--primary);">R$ 0,00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeDiscountModal()" class="retro-btn px-4 py-2 text-xs bg-white text-black">Cancelar</button>
+        <button onclick="saveDishPricing()" class="retro-btn retro-btn-primary px-5 py-2 text-xs">Salvar Alterações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE LINK ÚNICO POR E-MAIL (ESQUECI SENHA & VERIFICAÇÃO DE CADASTRO) -->
+  <div id="email-link-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="retro-box max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b-2 pb-2.5" style="border-color: var(--border-color);">
+        <span class="font-mono-code text-xs font-bold uppercase px-2 py-0.5 rounded" style="background-color: var(--secondary); color: #F5EFE6;">
+          ✉️ Caixa de Entrada Simulada • mesaí
+        </span>
+        <button onclick="closeEmailModal()" class="font-bold text-lg px-2">✕</button>
+      </div>
+
+      <div class="p-4 rounded-lg border-2 space-y-2.5 bg-white" style="border-color: var(--border-color);">
+        <div class="flex items-center justify-between text-xs font-mono-code text-neutral-500">
+          <span>De: seguranca@mesai.com.br</span>
+          <span>Agora</span>
+        </div>
+        <div class="text-xs font-mono-code text-neutral-600">
+          Para: <strong id="email-modal-recipient" class="text-black"></strong>
+        </div>
+        <h4 id="email-modal-subject" class="font-retro text-lg font-black pt-1 border-t border-dashed border-neutral-300">
+          Link Único de Autenticação
+        </h4>
+        <p id="email-modal-body" class="text-xs text-neutral-700 leading-relaxed"></p>
+
+        <div class="p-2.5 rounded bg-neutral-100 border border-neutral-300 font-mono-code text-[11px] break-all text-neutral-700">
+          <span class="block text-[10px] uppercase font-bold text-neutral-500 mb-0.5">Token Único Gerado:</span>
+          <span id="email-modal-token-url"></span>
+        </div>
+
+        <div class="pt-2">
+          <button id="email-modal-action-btn" class="retro-btn retro-btn-primary w-full py-2.5 text-xs uppercase tracking-wider">
+            Clicar no Link Único e Autenticar →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       HOME PAGE EXCLUSIVA DE LOGIN (VISÍVEL APENAS ANTES DO USUÁRIO ENTRAR)
+       ======================================================================== -->
+  <div id="guest-login-screen" class="w-full min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+    <!-- BARRA SUPERIOR COM BOTÃO ÚNICO DE ALTERNAR PALETA (CARVÃO / CREME) -->
+    <div class="w-full max-w-lg flex items-center justify-end mb-4">
+      <button type="button" onclick="togglePalette()" class="retro-btn retro-btn-secondary px-3.5 py-2 text-xs flex items-center gap-2">
+        <span>🎨</span>
+        <span id="guest-palette-btn-label">Paleta: Carvão</span>
+      </button>
+    </div>
+
+    <!-- EMBLEMA GRANDE E DESTACÁVEL DA LOGOMARCA CIRCULAR MESAÍ RESTAURANTE -->
+    <div class="flex flex-col items-center text-center mb-6">
+      <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-full flex items-center justify-center overflow-hidden transition-transform duration-300 hover:scale-105">
+        <svg viewBox="0 0 360 360" class="w-full h-full" role="img" aria-label="Logomarca MESAÍ RESTAURANTE">
+          <defs>
+            <path id="topArcGuest" d="M 58,180 A 122,122 0 1,1 302,180" />
+            <path id="bottomArcGuest" d="M 48,186 A 132,132 0 0,0 312,186" />
+          </defs>
+          <circle cx="180" cy="180" r="176" fill="#FFFFFF" />
+          <circle cx="180" cy="180" r="171" fill="#5A381E" />
+          <circle cx="180" cy="180" r="164" fill="none" stroke="#FFFFFF" stroke-width="3" />
+          <text fill="#FFFFFF" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="40" letter-spacing="8">
+            <textPath href="#topArcGuest" startOffset="50%" text-anchor="middle">MESAÍ</textPath>
+          </text>
+          <path d="M 108,116 A 92,92 0 0,1 252,116" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+          <path d="M 108,246 A 92,92 0 0,0 252,246" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+          <polyline points="24,168 82,168 87,138" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="miter" />
+          <polyline points="24,196 82,196 87,226" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="miter" />
+          <polyline points="336,168 278,168 273,138" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="miter" />
+          <polyline points="336,196 278,196 273,226" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="miter" />
+          <g fill="#FFFFFF">
+            <rect x="92" y="114" width="3.5" height="32" rx="1.5" />
+            <rect x="98" y="114" width="3.5" height="32" rx="1.5" />
+            <rect x="104" y="114" width="3.5" height="32" rx="1.5" />
+            <rect x="110" y="114" width="3.5" height="32" rx="1.5" />
+            <path d="M 92,143 Q 92,158 100,161 L 98,244 Q 98,250 103,250 Q 108,250 108,244 L 106,161 Q 113.5,158 113.5,143 Z" />
+          </g>
+          <g fill="#FFFFFF">
+            <path d="M 262,110 Q 251,112 251,148 L 251,180 Q 251,186 256,186 L 254,244 Q 254,251 259,251 Q 264,251 264,244 L 263,186 Q 266,185 266,180 L 266,113 Q 266,110 262,110 Z" />
+          </g>
+          <g>
+            <rect x="126" y="211" width="108" height="5" rx="2.5" fill="#FFFFFF" />
+            <path d="M 134,219 L 226,219 L 223,230 Q 221,235 215,235 L 145,235 Q 139,235 137,230 Z" fill="#FFFFFF" />
+            <path d="M 148,207 L 196,193 Q 214,193 217,207 Z" fill="#FFFFFF" />
+            <path d="M 197,193 Q 194,198 198,202" fill="none" stroke="#5A381E" stroke-width="2.5" stroke-linecap="round" />
+            <g transform="rotate(-37 132 206)">
+              <path d="M 130,206 A 54,54 0 0,1 238,206 Z" fill="#FFFFFF" />
+              <rect x="130" y="203" width="108" height="4.5" rx="2" fill="#FFFFFF" />
+              <rect x="180" y="143" width="8" height="10" fill="#FFFFFF" />
+              <rect x="174" y="137" width="20" height="7" rx="3" fill="#FFFFFF" />
+              <path d="M 139,198 A 45,45 0 0,1 162,163" fill="none" stroke="#5A381E" stroke-width="3" stroke-linecap="round" />
+              <path d="M 205,162 A 45,45 0 0,1 224,185" fill="none" stroke="#5A381E" stroke-width="3" stroke-linecap="round" />
+            </g>
+            <path d="M 176,193 Q 172,184 177,176" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M 184,191 Q 180,180 187,170" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M 197,183 Q 194,171 202,161" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+          <text fill="#FFFFFF" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="25" letter-spacing="4">
+            <textPath href="#bottomArcGuest" startOffset="50%" text-anchor="middle">RESTAURANTE</textPath>
+          </text>
+        </svg>
+      </div>
+      <div class="mt-3 flex items-center gap-2">
+        <span class="px-3 py-1 rounded-full font-mono-code text-[11px] font-bold uppercase tracking-widest border-2"
+              style="background-color: var(--primary); color: var(--primary-text); border-color: var(--border-color); box-shadow: 2px 2px 0px var(--border-color);">
+          Comanda Digital &amp; Delivery Retrô
+        </span>
+      </div>
+    </div>
+
+    <!-- CARTÃO CENTRAL DE LOGIN / CADASTRO SOB DEMANDA / ESQUECI SENHA SOB DEMANDA -->
+    <div class="retro-box w-full max-w-lg p-6 sm:p-8">
+      <div id="auth-dynamic-viewport"></div>
+
+      <!-- ACESSO RÁPIDO PARA TESTAR OS DIFERENTES PERFIS APÓS LOGIN -->
+      <div class="mt-6 pt-4 ticket-divider"></div>
+      <div class="mt-4 space-y-2">
+        <span class="block text-[11px] font-mono-code uppercase font-bold" style="color: var(--text-on-card-muted);">
+          ⚡ Entrar Direto como Perfil de Teste:
+        </span>
+        <div id="quick-login-list" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       ESTRUTURA INTERNA DO SISTEMA (APARECE SOMENTE APÓS REALIZAR O LOGIN)
+       ======================================================================== -->
+  <div id="authenticated-shell" class="hidden w-full min-h-screen flex-col md:flex-row">
+    <!-- CABEÇALHO MOBILE -->
+    <header class="md:hidden flex items-center justify-between px-4 py-3 border-b-2" style="background-color: var(--bg-sidebar); border-color: var(--border-color); color: #F5EFE6;">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full flex items-center justify-center overflow-hidden shrink-0">
+          <svg viewBox="0 0 360 360" class="w-full h-full" role="img" aria-label="MESAÍ RESTAURANTE">
+            <circle cx="180" cy="180" r="176" fill="#FFFFFF" />
+            <circle cx="180" cy="180" r="170" fill="#5A381E" />
+            <circle cx="180" cy="180" r="160" fill="none" stroke="#FFFFFF" stroke-width="4" />
+            <text x="180" y="176" text-anchor="middle" fill="#FFFFFF" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="68" letter-spacing="3">MESAÍ</text>
+            <text x="180" y="226" text-anchor="middle" fill="#FFFFFF" font-family="'Plus Jakarta Sans', sans-serif" font-weight="700" font-size="25" letter-spacing="3">RESTAURANTE</text>
+          </svg>
+        </div>
+        <div>
+          <span class="font-retro font-black text-2xl tracking-tight leading-none">MESA<span style="color: var(--primary);">Í</span></span>
+          <span class="block text-[10px] font-mono-code uppercase tracking-widest opacity-75">Restaurante</span>
+        </div>
+      </div>
+      <button id="mobile-menu-btn" class="retro-btn retro-btn-primary px-3 py-1.5 text-sm flex items-center gap-1.5">
+        <span>☰ Menu</span>
+      </button>
+    </header>
+
+    <!-- BARRA LATERAL ESQUERDA (ABAS LIBERADAS APÓS LOGIN + CONFIGURAÇÕES + PALETA) -->
+    <aside id="sidebar" class="hidden md:flex flex-col justify-between w-full md:w-72 lg:w-80 shrink-0 border-r-2 p-5 z-40 select-none"
+           style="background-color: var(--bg-sidebar); border-color: var(--border-color); color: #F5EFE6;">
+      
+      <div>
+        <!-- MARCA CIRCULAR GRANDE 'MESAÍ RESTAURANTE' LIMPA NA SIDEBAR -->
+        <div class="pb-5 mb-5 border-b-2 border-dashed border-white/15">
+          <div class="flex flex-col items-center text-center">
+            <div class="w-36 h-36 rounded-full flex items-center justify-center overflow-hidden transition-transform duration-300 hover:scale-105">
+              <svg viewBox="0 0 360 360" class="w-full h-full" role="img" aria-label="Logomarca MESAÍ RESTAURANTE">
+                <defs>
+                  <path id="topArcSide" d="M 58,180 A 122,122 0 1,1 302,180" />
+                  <path id="bottomArcSide" d="M 48,186 A 132,132 0 0,0 312,186" />
+                </defs>
+                <circle cx="180" cy="180" r="176" fill="#FFFFFF" />
+                <circle cx="180" cy="180" r="171" fill="#5A381E" />
+                <circle cx="180" cy="180" r="164" fill="none" stroke="#FFFFFF" stroke-width="3" />
+                <text fill="#FFFFFF" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="40" letter-spacing="8">
+                  <textPath href="#topArcSide" startOffset="50%" text-anchor="middle">MESAÍ</textPath>
+                </text>
+                <path d="M 108,116 A 92,92 0 0,1 252,116" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+                <path d="M 108,246 A 92,92 0 0,0 252,246" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+                <polyline points="24,168 82,168 87,138" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="miter" />
+                <polyline points="24,196 82,196 87,226" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="miter" />
+                <polyline points="336,168 278,168 273,138" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="miter" />
+                <polyline points="336,196 278,196 273,226" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="miter" />
+                <g fill="#FFFFFF">
+                  <rect x="92" y="114" width="3.5" height="32" rx="1.5" />
+                  <rect x="98" y="114" width="3.5" height="32" rx="1.5" />
+                  <rect x="104" y="114" width="3.5" height="32" rx="1.5" />
+                  <rect x="110" y="114" width="3.5" height="32" rx="1.5" />
+                  <path d="M 92,143 Q 92,158 100,161 L 98,244 Q 98,250 103,250 Q 108,250 108,244 L 106,161 Q 113.5,158 113.5,143 Z" />
+                </g>
+                <g fill="#FFFFFF">
+                  <path d="M 262,110 Q 251,112 251,148 L 251,180 Q 251,186 256,186 L 254,244 Q 254,251 259,251 Q 264,251 264,244 L 263,186 Q 266,185 266,180 L 266,113 Q 266,110 262,110 Z" />
+                </g>
+                <g>
+                  <rect x="126" y="211" width="108" height="5" rx="2.5" fill="#FFFFFF" />
+                  <path d="M 134,219 L 226,219 L 223,230 Q 221,235 215,235 L 145,235 Q 139,235 137,230 Z" fill="#FFFFFF" />
+                  <path d="M 148,207 L 196,193 Q 214,193 217,207 Z" fill="#FFFFFF" />
+                  <path d="M 197,193 Q 194,198 198,202" fill="none" stroke="#5A381E" stroke-width="2.5" stroke-linecap="round" />
+                  <g transform="rotate(-37 132 206)">
+                    <path d="M 130,206 A 54,54 0 0,1 238,206 Z" fill="#FFFFFF" />
+                    <rect x="130" y="203" width="108" height="4.5" rx="2" fill="#FFFFFF" />
+                    <rect x="180" y="143" width="8" height="10" fill="#FFFFFF" />
+                    <rect x="174" y="137" width="20" height="7" rx="3" fill="#FFFFFF" />
+                    <path d="M 139,198 A 45,45 0 0,1 162,163" fill="none" stroke="#5A381E" stroke-width="3" stroke-linecap="round" />
+                    <path d="M 205,162 A 45,45 0 0,1 224,185" fill="none" stroke="#5A381E" stroke-width="3" stroke-linecap="round" />
+                  </g>
+                  <path d="M 176,193 Q 172,184 177,176" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+                  <path d="M 184,191 Q 180,180 187,170" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+                  <path d="M 197,183 Q 194,171 202,161" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+                </g>
+                <text fill="#FFFFFF" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="25" letter-spacing="4">
+                  <textPath href="#bottomArcSide" startOffset="50%" text-anchor="middle">RESTAURANTE</textPath>
+                </text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- USUÁRIO CONECTADO -->
+          <div class="mt-4 p-3 rounded-lg border border-white/15 space-y-2 text-xs" style="background-color: rgba(255,255,255,0.05);">
+            <div class="flex items-center justify-between gap-2">
+              <div class="truncate">
+                <span class="opacity-65 block text-[10px] uppercase font-mono-code">Sessão Única Ativa</span>
+                <strong id="active-user-name" class="text-sm font-semibold">Cliente</strong>
+              </div>
+              <span id="active-user-role-tag" class="px-2 py-0.5 rounded font-mono-code text-[10px] font-bold uppercase shrink-0" style="background-color: var(--primary); color: var(--primary-text);">
+                Cliente
+              </span>
+            </div>
+            <div class="flex items-center justify-between pt-1.5 border-t border-white/10 text-[10px] font-mono-code opacity-80">
+              <span id="active-session-token">SID: #MS-8841</span>
+              <span class="text-emerald-400">● 1/1 Dispositivo</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MENU DE NAVEGAÇÃO (CARDÁPIO E DEMAIS ABAS APÓS LOGIN) -->
+        <div class="mb-2 px-1 flex items-center justify-between">
+          <span class="text-[11px] font-mono-code uppercase tracking-wider opacity-60 font-bold">Navegação</span>
+          <span id="visible-tabs-count" class="text-[11px] font-mono-code opacity-60">0 abas</span>
+        </div>
+
+        <nav id="sidebar-nav" class="flex flex-col gap-2" aria-label="Navegação Principal"></nav>
+
+        <!-- BOTÃO CONFIGURAÇÕES (REVELA A ABA EXCLUSIVA DE EDIÇÃO DE CADASTRO) -->
+        <div class="mt-4 pt-4 border-t border-dashed border-white/15 space-y-2">
+          <button type="button" onclick="openSettingsAndEditTab()" id="btn-sidebar-settings"
+                  class="sidebar-tab w-full text-left px-3.5 py-2.5 flex items-center justify-between text-sm">
+            <span class="flex items-center gap-2.5">
+              <span>⚙️</span>
+              <span>Configurações</span>
+            </span>
+            <span id="settings-status-dot" class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-white/10">Abrir</span>
+          </button>
+
+          <button type="button" onclick="logoutUser()"
+                  class="w-full text-left px-3.5 py-2 rounded-lg text-xs font-mono-code uppercase tracking-wider text-red-300 hover:bg-red-500/15 transition-colors flex items-center gap-2">
+            <span>🚪</span>
+            <span>Sair para Tela de Login</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- BOTÃO ÚNICO PARA ALTERNAR AS DUAS PALETAS: CARVÃO (#252527) E CREME -->
+      <div class="mt-6 pt-4 border-t-2 border-dashed border-white/15 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-mono-code uppercase tracking-wider font-bold opacity-80">🎨 Paleta do Site</span>
+          <span id="current-theme-label" class="text-[10px] font-mono-code opacity-75">Carvão (#252527)</span>
+        </div>
+        <button type="button" onclick="togglePalette()" class="retro-btn retro-btn-primary w-full py-2.5 px-3 text-xs flex items-center justify-between">
+          <span class="flex items-center gap-2">
+            <span class="flex -space-x-1">
+              <span class="w-3.5 h-3.5 rounded-full border border-black" style="background:#252527"></span>
+              <span class="w-3.5 h-3.5 rounded-full border border-black" style="background:#5C3A21"></span>
+              <span class="w-3.5 h-3.5 rounded-full border border-black" style="background:#E86A24"></span>
+            </span>
+            <span id="sidebar-palette-btn-text">Alternar para Creme</span>
+          </span>
+          <span>⇄</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL DAS PÁGINAS APÓS LOGIN -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+      <!-- ====================================================================
+           ABA DE PERFIL DO USUÁRIO (COM O NOME DO USUÁRIO NA ABA)
+           ==================================================================== -->
+      <section id="page-user-profile" class="page-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b-2 border-dashed" style="border-color: var(--border-subtle);">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded font-mono-code text-xs font-bold uppercase mb-1.5" style="background-color: var(--secondary); color: #F5EFE6;">
+              👤 Perfil do Usuário
+            </span>
+            <h2 id="profile-page-heading" class="font-retro text-3xl sm:text-4xl font-black">Perfil de Usuário</h2>
+            <p class="text-sm mt-1" style="color: var(--text-muted);">
+              Visualize seus dados cadastrais, sessão ativa e acesse rapidamente a edição pelo botão Configurações.
+            </p>
+          </div>
+          <button type="button" onclick="openSettingsAndEditTab()" class="retro-btn retro-btn-primary px-4 py-2 text-xs uppercase">
+            ⚙️ Editar Dados nas Configurações
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 retro-box p-6 sm:p-8 space-y-5">
+            <div class="flex items-center gap-4 border-b-2 pb-4" style="border-color: var(--border-color);">
+              <div id="profile-avatar-initials" class="w-16 h-16 rounded-2xl flex items-center justify-center font-retro font-black text-2xl border-2 shrink-0"
+                   style="background-color: var(--primary); color: var(--primary-text); border-color: var(--border-color); box-shadow: 3px 3px 0px var(--border-color);">
+                MC
+              </div>
+              <div>
+                <span id="profile-card-role" class="inline-block px-2.5 py-0.5 rounded font-mono-code text-[10px] font-bold uppercase text-white mb-1" style="background-color: var(--secondary);">
+                  Cliente
+                </span>
+                <h3 id="profile-card-name" class="font-retro text-2xl font-black leading-tight">Mariana Costa</h3>
+                <span id="profile-card-session" class="font-mono-code text-xs opacity-70">Sessão Única Ativa</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div class="p-3.5 rounded-lg border border-black/20 bg-white">
+                <span class="block text-[10px] font-mono-code uppercase font-bold opacity-60">E-mail Cadastrado</span>
+                <strong id="profile-card-email" class="break-all">mariana.cliente@gmail.com</strong>
+              </div>
+              <div class="p-3.5 rounded-lg border border-black/20 bg-white">
+                <span class="block text-[10px] font-mono-code uppercase font-bold opacity-60">Telefone</span>
+                <strong id="profile-card-phone" class="font-mono-code">(85) 99654-3321</strong>
+              </div>
+              <div class="p-3.5 rounded-lg border border-black/20 bg-white">
+                <span class="block text-[10px] font-mono-code uppercase font-bold opacity-60">CPF</span>
+                <strong id="profile-card-cpf" class="font-mono-code">458.112.908-77</strong>
+              </div>
+              <div class="p-3.5 rounded-lg border border-black/20 bg-white">
+                <span class="block text-[10px] font-mono-code uppercase font-bold opacity-60">Pedidos Realizados</span>
+                <strong id="profile-card-orders-count" class="font-retro text-xl font-black" style="color: var(--primary);">0 pedidos</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 retro-box p-6 space-y-4">
+            <span class="font-mono-code text-[10px] uppercase font-bold" style="color: var(--primary);">Segurança &amp; Atalhos</span>
+            <h3 class="font-retro text-xl font-black">Resumo da Conta mesaí</h3>
+            <p class="text-xs leading-relaxed" style="color: var(--text-on-card-muted);">
+              Sua conta está protegida por autenticação de <strong>sessão única simultânea</strong>. Para alterar nome, e-mail, CPF, telefone ou senha, clique em <strong>Configurações</strong> no menu lateral e confirme o link único enviado ao seu e-mail.
+            </p>
+            <div class="pt-2 flex flex-col gap-2">
+              <button type="button" onclick="switchPage('menu')" class="retro-btn retro-btn-secondary w-full py-2.5 text-xs uppercase">
+                🍔 Ir para o Cardápio
+              </button>
+              <button type="button" onclick="switchPage('order-create')" class="retro-btn w-full py-2.5 text-xs uppercase bg-white text-black">
+                🛒 Abrir Minha Cesta &amp; Pedidos
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           ABA DE EDIÇÃO DE CADASTRO (SÓ APARECE AO CLICAR EM CONFIGURAÇÕES)
+           ==================================================================== -->
+      <section id="page-profile-edit" class="page-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b-2 border-dashed" style="border-color: var(--border-subtle);">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded font-mono-code text-xs font-bold uppercase mb-1.5" style="background-color: var(--secondary); color: #F5EFE6;">
+              ⚙️ Configurações • Edição Cadastral
+            </span>
+            <h2 class="font-retro text-3xl sm:text-4xl font-black">Editar Dados do Cadastro</h2>
+            <p class="text-sm mt-1" style="color: var(--text-muted);">
+              Altere seus dados pessoais com segurança após validar o link único enviado para o seu e-mail.
+            </p>
+          </div>
+          <button type="button" onclick="closeSettingsAndEditTab()" class="retro-btn px-3.5 py-2 text-xs bg-white text-black">
+            ✕ Fechar Aba de Edição
+          </button>
+        </div>
+
+        <div class="max-w-2xl retro-box p-6 sm:p-8 space-y-5">
+          <div class="flex items-center justify-between border-b-2 pb-3" style="border-color: var(--border-color);">
+            <div>
+              <span class="font-mono-code text-[10px] uppercase font-bold block" style="color: var(--text-on-card-muted);">Conta Autenticada</span>
+              <h3 class="font-retro text-2xl font-black">Informações do Usuário</h3>
+            </div>
+            <span id="profile-verification-badge" class="px-2.5 py-1 rounded font-mono-code text-[10px] font-bold uppercase border border-black bg-amber-200 text-amber-950">
+              🔒 Bloqueado
+            </span>
+          </div>
+
+          <p class="text-xs leading-relaxed" style="color: var(--text-on-card-muted);">
+            Por segurança, os campos abaixo permanecem bloqueados até você confirmar o link único enviado ao seu e-mail cadastrado.
+          </p>
+
+          <form onsubmit="handleSaveProfileChanges(event)" class="space-y-4">
+            <div>
+              <label class="block text-[11px] font-mono-code uppercase font-bold mb-1">Nome Completo</label>
+              <input type="text" id="profile-edit-name" disabled class="retro-input w-full text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-mono-code uppercase font-bold mb-1">E-mail</label>
+                <input type="email" id="profile-edit-email" disabled class="retro-input w-full text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-mono-code uppercase font-bold mb-1">Telefone</label>
+                <input type="text" id="profile-edit-phone" disabled oninput="maskPhone(this)" class="retro-input w-full text-sm font-mono-code" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-mono-code uppercase font-bold mb-1">CPF</label>
+                <input type="text" id="profile-edit-cpf" disabled oninput="maskCPF(this)" class="retro-input w-full text-sm font-mono-code" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-mono-code uppercase font-bold mb-1">Nova Senha (opcional)</label>
+                <input type="password" id="profile-edit-pass" disabled class="retro-input w-full text-sm" placeholder="••••••" />
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-wrap gap-2">
+              <button type="button" id="btn-request-profile-verify" onclick="requestProfileEmailVerification()" class="retro-btn retro-btn-secondary w-full py-3 text-xs uppercase tracking-wider">
+                ✉️ Verificar E-mail para Liberar Edição
+              </button>
+              <button type="submit" id="btn-save-profile" class="hidden retro-btn retro-btn-primary w-full py-3 text-xs uppercase tracking-wider">
+                ✓ Salvar Alterações Cadastrais
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PÁGINA: CARDÁPIO, CATEGORIAS, FOTOS, DESCONTOS E EXCLUSÃO SEGURA
+           ==================================================================== -->
+      <section id="page-menu" class="page-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b-2 border-dashed" style="border-color: var(--border-subtle);">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded font-mono-code text-xs font-bold uppercase mb-1.5" style="background-color: var(--secondary); color: #F5EFE6;">
+              Cardápio &amp; Promoções
+            </span>
+            <h2 class="font-retro text-3xl sm:text-4xl font-black">Cardápio &amp; Descontos mesaí</h2>
+            <p class="text-sm mt-1" style="color: var(--text-muted);">
+              Explore os pratos separados por categoria, visualize fotos reais e confira ofertas com desconto percentual automático.
+            </p>
+          </div>
+        </div>
+
+        <div id="menu-category-filters" class="flex flex-wrap gap-2"></div>
+
+        <!-- PAINEL DO GERENTE / ADMINISTRADOR -->
+        <div id="manager-menu-controls" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-4 retro-box p-5 space-y-3">
+            <span class="font-mono-code text-[10px] uppercase font-bold" style="color: var(--primary);">Gerência • Categorias</span>
+            <h3 class="font-retro text-xl font-black">Nova Categoria</h3>
+            <form onsubmit="handleAddCategory(event)" class="space-y-3">
+              <input type="text" id="new-category-name" required class="retro-input w-full text-sm" placeholder="Ex: Sobremesas Retrô" />
+              <button type="submit" class="retro-btn retro-btn-secondary w-full py-2 text-xs uppercase">
+                + Criar Categoria
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-8 retro-box p-5 space-y-3">
+            <span class="font-mono-code text-[10px] uppercase font-bold" style="color: var(--primary);">Gerência • Novo Prato</span>
+            <h3 class="font-retro text-xl font-black">Cadastrar Prato no Cardápio</h3>
+            <form onsubmit="handleAddDish(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-mono-code uppercase font-bold mb-1">Nome do Prato *</label>
+                <input type="text" id="dish-name-input" required class="retro-input w-full text-sm" placeholder="Ex: X-Bacon Artesanal" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-mono-code uppercase font-bold mb-1">Valor Fixo (R$) *</label>
+                <input type="number" id="dish-price-input" step="0.50" min="1" required class="retro-input w-full text-sm font-mono-code" placeholder="32.00" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-mono-code uppercase font-bold mb-1">Categoria *</label>
+                <select id="dish-category-select" class="retro-input w-full text-sm"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-mono-code uppercase font-bold mb-1">Foto (URL ou Arquivo) *</label>
+                <div class="flex gap-1.5">
+                  <input type="url" id="dish-photo-url" class="retro-input w-full text-xs" placeholder="https://..." />
+                  <label class="retro-btn px-2.5 py-2 text-xs bg-white text-black cursor-pointer shrink-0 flex items-center" title="Carregar imagem">
+                    📁
+                    <input type="file" accept="image/*" onchange="handleDishFileUpload(event)" class="hidden" />
+                  </label>
+                </div>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-mono-code uppercase font-bold mb-1">Descrição do Prato *</label>
+                <input type="text" id="dish-desc-input" required class="retro-input w-full text-sm" placeholder="Ingredientes, acompanhamentos e preparo..." />
+              </div>
+              <div class="sm:col-span-2 flex justify-end">
+                <button type="submit" class="retro-btn retro-btn-primary px-6 py-2.5 text-xs uppercase tracking-wider">
+                  + Adicionar Prato ao Cardápio
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div id="menu-items-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- ====================================================================
+           PÁGINA: CESTA DO CLIENTE, PAGAMENTO PRESENCIAL, TROCO E RASTREIO
+           ==================================================================== -->
+      <section id="page-order-create" class="page-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b-2 border-dashed" style="border-color: var(--border-subtle);">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded font-mono-code text-xs font-bold uppercase mb-1.5" style="background-color: var(--secondary); color: #F5EFE6;">
+              Cesta, Pagamento Presencial &amp; Acompanhamento
+            </span>
+            <h2 class="font-retro text-3xl sm:text-4xl font-black">Minha Cesta &amp; Pedidos</h2>
+            <p class="text-sm mt-1" style="color: var(--text-muted);">
+              Visualize seus itens na cesta, escolha pagamento presencial (Cartão, PIX ou Dinheiro com troco), acompanhe a entrega e gerencie cancelamentos.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 p-2 rounded-xl border-2" style="background-color: var(--bg-surface); border-color: var(--border-color);">
+            <label for="order-user-select" class="text-xs font-mono-code uppercase font-bold pl-2">Cliente / Operador:</label>
+            <select id="order-user-select" onchange="renderUserOrderHistory()" class="retro-input text-sm py-1.5 font-bold"></select>
+          </div>
+        </div>
+
+        <div id="active-order-tracker-container"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-retro text-xl font-black">1. Adicionar Pratos à Cesta</h3>
+              <button onclick="switchPage('menu')" class="text-xs font-mono-code font-bold underline" style="color: var(--primary);">
+                Ver Cardápio Completo →
+              </button>
+            </div>
+            <div id="order-menu-selector" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+
+          <div class="lg:col-span-5 retro-box p-6 space-y-4 sticky top-6">
+            <div class="flex items-center justify-between border-b-2 pb-3" style="border-color: var(--border-color);">
+              <div>
+                <span class="font-mono-code text-[10px] uppercase tracking-widest block" style="color: var(--text-on-card-muted);">Cesta Digital mesaí</span>
+                <h3 class="font-retro text-2xl font-black">🛒 Itens na Cesta</h3>
+              </div>
+              <span id="cart-items-badge" class="font-mono-code text-xs font-bold px-2.5 py-1 rounded border border-black" style="background-color: var(--bg-card-alt);">
+                0 itens
+              </span>
+            </div>
+
+            <div id="cart-items-list" class="space-y-2.5 min-h-[100px] max-h-56 overflow-y-auto pr-1"></div>
+
+            <div class="ticket-divider"></div>
+
+            <div>
+              <label class="block text-[11px] font-mono-code uppercase font-bold mb-1.5">2. Local de Recebimento</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="btn-delivery-entrega" onclick="setOrderDeliveryMode('Entrega')" class="retro-btn retro-btn-primary py-2 text-xs">
+                  🛵 Entrega (Delivery)
+                </button>
+                <button type="button" id="btn-delivery-mesa" onclick="setOrderDeliveryMode('Mesa')" class="retro-btn py-2 text-xs bg-white text-black">
+                  🍽️ Consumo na Mesa
+                </button>
+              </div>
+            </div>
+
+            <div id="box-mesa-input" class="hidden">
+              <label class="block text-[11px] font-mono-code uppercase font-bold mb-1">Número da Mesa / Balcão</label>
+              <input type="text" id="order-table-input" value="Mesa 04" class="retro-input w-full text-sm font-bold" placeholder="Ex: Mesa 07" />
+            </div>
+
+            <div id="box-entrega-inputs" class="p-3.5 rounded-lg border-2 space-y-2.5" style="background-color: var(--bg-card-alt); border-color: var(--border-color);">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-mono-code uppercase font-bold">📍 Endereço de Entrega</span>
+                <span id="delivery-distance-preview" class="text-[11px] font-mono-code font-bold" style="color: var(--primary);">3.4 km • ~14 min</span>
+              </div>
+              <div class="text-[10px] font-mono-code" style="color: var(--text-on-card-muted);">
+                Saída: <strong>Rua Dragão do Mar, 410 — Praia de Iracema</strong>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="col-span-2">
+                  <input type="text" id="deliv-street" oninput="updateDeliveryEstimate()" class="retro-input w-full text-xs" placeholder="Rua / Avenida *" value="Av. Beira Mar" />
+                </div>
+                <div>
+                  <input type="text" id="deliv-number" oninput="updateDeliveryEstimate()" class="retro-input w-full text-xs" placeholder="Nº *" value="1420" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="text" id="deliv-neighborhood" oninput="updateDeliveryEstimate()" class="retro-input w-full text-xs" placeholder="Bairro *" value="Meireles" />
+                <input type="text" id="deliv-comp" class="retro-input w-full text-xs" placeholder="Complemento (Apto)" value="Apto 302" />
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="block text-[11px] font-mono-code uppercase font-bold">3. Forma de Pagamento</label>
+                <span class="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-950 border border-black/30">
+                  Pagamento Presencial
+                </span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="selectPaymentMethod('Cartão')" data-pay-btn="Cartão"
+                        class="pay-option-btn retro-btn retro-btn-primary py-2 px-2 text-xs text-center">
+                  💳 Cartão
+                </button>
+                <button type="button" onclick="selectPaymentMethod('PIX')" data-pay-btn="PIX"
+                        class="pay-option-btn retro-btn py-2 px-2 text-xs text-center bg-white text-black">
+                  💠 PIX
+                </button>
+                <button type="button" onclick="selectPaymentMethod('Dinheiro')" data-pay-btn="Dinheiro"
+                        class="pay-option-btn retro-btn py-2 px-2 text-xs text-center bg-white text-black">
+                  💵 Dinheiro
+                </button>
+              </div>
+
+              <!-- SUB-OPÇÃO DE CARTÃO: CRÉDITO OU DÉBITO -->
+              <div id="card-type-box" class="p-3 rounded-lg border-2 space-y-2" style="background-color: var(--bg-card-alt); border-color: var(--border-color);">
+                <label class="block text-[11px] font-mono-code uppercase font-bold">Modalidade do Cartão (Maquineta) *</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="selectCardSubType('Crédito')" data-card-sub="Crédito"
+                          class="card-sub-btn retro-btn retro-btn-secondary py-2 text-xs">
+                    💳 Cartão de Crédito
+                  </button>
+                  <button type="button" onclick="selectCardSubType('Débito')" data-card-sub="Débito"
+                          class="card-sub-btn retro-btn py-2 text-xs bg-white text-black">
+                    💳 Cartão de Débito
+                  </button>
+                </div>
+              </div>
+
+              <div id="presencial-payment-info" class="p-2.5 rounded-lg border border-black/25 text-xs leading-relaxed bg-white">
+                <strong>Pagamento Presencial (Cartão de Crédito):</strong> O motorista ou garçom levará a <strong>maquineta</strong> até você no momento da entrega/atendimento.
+              </div>
+
+              <div id="cash-change-box" class="hidden p-3 rounded-lg border-2 space-y-2" style="background-color: var(--bg-card-alt); border-color: var(--border-color);">
+                <label class="block text-xs font-mono-code uppercase font-bold">
+                  Valor em Dinheiro para Troco (R$) *
+                </label>
+                <input type="number" id="order-cash-given" step="1" min="1" oninput="updateCashChangePreview()" class="retro-input w-full text-sm font-mono-code font-bold" placeholder="Ex: 100.00" />
+                <div id="cash-change-calculated" class="text-xs font-mono-code font-bold" style="color: var(--primary);">
+                  Informe quanto vai entregar para calcularmos o troco.
+                </div>
+              </div>
+
+              <div>
+                <input type="text" id="order-notes-input" class="retro-input w-full text-xs" placeholder="Observações para a cozinha (ex: sem cebola)..." />
+              </div>
+
+              <div class="pt-2 space-y-1">
+                <div id="delivery-fee-row" class="flex items-center justify-between text-xs font-mono-code">
+                  <span>Taxa de Entrega (Distância):</span>
+                  <span id="cart-delivery-fee">R$ 6,00</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-mono-code text-sm font-bold uppercase">Total a Pagar:</span>
+                  <span id="cart-total-value" class="font-retro text-3xl font-black" style="color: var(--primary);">R$ 0,00</span>
+                </div>
+              </div>
+
+              <button onclick="submitOrder()" class="retro-btn retro-btn-primary w-full py-3.5 text-sm uppercase tracking-wider">
+                ✓ Finalizar Pedido na Cesta
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-retro text-2xl font-black">Pedidos de <span id="history-user-title" style="color: var(--primary);">Cliente</span></h3>
+              <p class="text-xs" style="color: var(--text-muted);">Visualize os detalhes, tempo de entrega, pagamento presencial e cancele pedidos em andamento.</p>
+            </div>
+            <span id="user-orders-count" class="font-mono-code text-xs font-bold px-3 py-1.5 rounded-lg border" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+              0 pedidos
+            </span>
+          </div>
+
+          <div id="user-order-history-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PÁGINA: PAINEL DE PEDIDOS, STATUS, ENTREGA E API DE DISTÂNCIA
+           ==================================================================== -->
+      <section id="page-order-board" class="page-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b-2 border-dashed" style="border-color: var(--border-subtle);">
+          <div>
+            <span id="board-role-badge" class="inline-block px-2.5 py-0.5 rounded font-mono-code text-xs font-bold uppercase mb-1.5" style="background-color: var(--secondary); color: #F5EFE6;">
+              Operação &amp; Entregas
+            </span>
+            <h2 id="board-page-title" class="font-retro text-3xl sm:text-4xl font-black">Painel de Pedidos &amp; Status</h2>
+            <p id="board-page-subtitle" class="text-sm mt-1" style="color: var(--text-muted);">
+              Visualização operacional com valores, fotos, status e logística de entrega.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5" id="board-status-filters">
+            <button onclick="filterBoardStatus('Todos')" class="status-filter-btn retro-btn retro-btn-primary px-3 py-1.5 text-xs">Todos</button>
+            <button onclick="filterBoardStatus('Pendente')" class="status-filter-btn retro-btn px-3 py-1.5 text-xs bg-white text-black">Pendente</button>
+            <button onclick="filterBoardStatus('Em Preparo')" class="status-filter-btn retro-btn px-3 py-1.5 text-xs bg-white text-black">Em Preparo</button>
+            <button onclick="filterBoardStatus('Pronto')" class="status-filter-btn retro-btn px-3 py-1.5 text-xs bg-white text-black">Pronto</button>
+            <button onclick="filterBoardStatus('Saiu para Entrega')" class="status-filter-btn retro-btn px-3 py-1.5 text-xs bg-white text-black">Saiu para Entrega</button>
+            <button onclick="filterBoardStatus('Entregue')" class="status-filter-btn retro-btn px-3 py-1.5 text-xs bg-white text-black">Entregue</button>
+          </div>
+        </div>
+
+        <div id="driver-distance-api-panel" class="hidden retro-box p-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b-2 pb-4 mb-4" style="border-color: var(--border-color);">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded font-mono-code text-[10px] font-bold uppercase text-white" style="background-color: var(--primary);">
+                  API Logística mesaí v2.4
+                </span>
+                <span class="font-mono-code text-xs text-emerald-700 font-bold">● Georreferenciamento Ativo</span>
+              </div>
+              <h3 class="font-retro text-2xl font-black mt-1">Calculadora de Distância &amp; Rota de Entrega</h3>
+              <p class="text-xs" style="color: var(--text-on-card-muted);">
+                Calcula distância exata (km), tempo estimado de trajeto e taxa entre a cozinha <strong>mesaí</strong> e o endereço do cliente.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="api-delivery-order-select" onchange="runDistanceApiCalculation()" class="retro-input text-xs font-bold"></select>
+              <button onclick="runDistanceApiCalculation()" class="retro-btn retro-btn-primary px-4 py-2 text-xs uppercase">
+                🛰️ Calcular Rota
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div class="lg:col-span-5 space-y-3">
+              <div class="p-3 rounded-lg border border-black/25 bg-white text-xs space-y-1">
+                <span class="font-mono-code text-[10px] uppercase font-bold opacity-60">Origem (Cozinha mesaí)</span>
+                <div class="font-bold">Rua Dragão do Mar, 410 — Praia de Iracema</div>
+              </div>
+              <div class="p-3 rounded-lg border border-black/25 bg-white text-xs space-y-1">
+                <span class="font-mono-code text-[10px] uppercase font-bold opacity-60">Destino (Cliente)</span>
+                <div id="api-dest-address" class="font-bold">Av. Beira Mar, 1420 — Meireles</div>
+                <div id="api-dest-customer" class="text-[11px] font-mono-code" style="color: var(--text-on-card-muted);">Pedido #1045 • Cliente</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 grid grid-cols-3 gap-2.5 text-center">
+              <div class="p-3 rounded-lg border-2" style="background-color: var(--bg-card-alt); border-color: var(--border-color);">
+                <span class="block text-[10px] font-mono-code uppercase opacity-75">Distância</span>
+                <strong id="api-metric-km" class="font-retro text-2xl font-black" style="color: var(--primary);">3.4 km</strong>
+              </div>
+              <div class="p-3 rounded-lg border-2" style="background-color: var(--bg-card-alt); border-color: var(--border-color);">
+                <span class="block text-[10px] font-mono-code uppercase opacity-75">Tempo Est.</span>
+                <strong id="api-metric-time" class="font-retro text-2xl font-black">11 min</strong>
+              </div>
+              <div class="p-3 rounded-lg border-2" style="background-color: var(--bg-card-alt); border-color: var(--border-color);">
+                <span class="block text-[10px] font-mono-code uppercase opacity-75">Taxa</span>
+                <strong id="api-metric-fee" class="font-retro text-2xl font-black text-emerald-700">R$ 6,00</strong>
+              </div>
+            </div>
+
+            <div class="lg:col-span-3 p-3 rounded-lg border-2 bg-[#1D1D1F] text-white" style="border-color: var(--border-color);">
+              <svg viewBox="0 0 220 110" class="w-full h-24">
+                <rect width="220" height="110" rx="6" fill="#252527" />
+                <path d="M15 85 Q 75 20, 130 55 T 200 28" fill="none" stroke="#E86A24" stroke-width="4" stroke-dasharray="6 4" />
+                <circle cx="15" cy="85" r="7" fill="#D99B26" stroke="#000" stroke-width="2" />
+                <text x="10" y="103" fill="#F5EFE6" font-size="9" font-family="monospace">mesaí</text>
+                <circle cx="200" cy="28" r="7" fill="#2E7D32" stroke="#fff" stroke-width="2" />
+                <text x="160" y="16" fill="#F5EFE6" font-size="9" font-family="monospace">Cliente</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div id="board-kpis" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+        <div id="all-orders-board-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- ====================================================================
+           PÁGINA: TIPOS DE USUÁRIOS E SUAS PERMISSÕES POR PERFIL (ADM)
+           ==================================================================== -->
+      <section id="page-users" class="page-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b-2 border-dashed" style="border-color: var(--border-subtle);">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded font-mono-code text-xs font-bold uppercase mb-1.5" style="background-color: var(--secondary); color: #F5EFE6;">
+              Perfis &amp; Permissões
+            </span>
+            <h2 class="font-retro text-3xl sm:text-4xl font-black">Tipos de Usuários &amp; Acessos</h2>
+            <p class="text-sm mt-1" style="color: var(--text-muted);">
+              Cada tipo de usuário possui abas, permissões e visualizações próprias no <strong>mesaí</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div id="user-types-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4"></div>
+
+        <div class="retro-box p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-retro text-xl font-black">Usuários Cadastrados &amp; Controle de Sessão</h3>
+              <p class="text-xs" style="color: var(--text-on-card-muted);">Apenas uma sessão simultânea por usuário é permitida no sistema.</p>
+            </div>
+            <span id="total-users-badge" class="font-mono-code text-xs font-bold px-2.5 py-1 rounded border border-black" style="background-color: var(--bg-card-alt);">
+              5 usuários
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b-2 text-xs font-mono-code uppercase" style="border-color: var(--border-color);">
+                  <th class="py-2 pr-3">Usuário &amp; E-mail</th>
+                  <th class="py-2 px-3">CPF &amp; Telefone</th>
+                  <th class="py-2 px-3">Perfil</th>
+                  <th class="py-2 px-3">Sessão</th>
+                  <th class="py-2 pl-3 text-right">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="registered-users-table" class="divide-y divide-black/15"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       LÓGICA COMPLETA DO SISTEMA 'mesaí'
+       ======================================================================== -->
+  <script>
+    const FALLBACK_DISH_IMG = 'https://placehold.co/600x400/252527/F5EFE6?text=mesai+Prato';
+
+    const PRESET_PHOTOS = {
+      burger: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80',
+      steak: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80',
+      fries: 'https://images.unsplash.com/photo-1576107232684-1279f390859f?auto=format&fit=crop&w=600&q=80',
+      drink: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80',
+      entrada: 'https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?auto=format&fit=crop&w=600&q=80',
+      shake: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80'
+    };
+
+    // Abas padrão pós-login (inclui a aba de Perfil com o nome do usuário; 'profile-edit' só entra via Configurações)
+    const ROLE_PERMISSIONS = {
+      'Cliente': ['menu', 'order-create', 'user-profile'],
+      'Garçom': ['menu', 'order-create', 'order-board', 'user-profile'],
+      'Cozinha': ['menu', 'order-board', 'user-profile'],
+      'Motorista': ['order-board', 'user-profile'],
+      'Administrador': ['menu', 'order-create', 'order-board', 'users', 'user-profile']
+    };
+
+    const ALL_TABS_META = [
+      { id: 'menu', num: '01', label: 'Cardápio & Descontos', icon: '🍔' },
+      { id: 'order-create', num: '02', label: 'Cesta & Meus Pedidos', icon: '🛒' },
+      { id: 'order-board', num: '03', label: 'Painel & Entregas', icon: '📋' },
+      { id: 'users', num: '04', label: 'Tipos de Usuários', icon: '🪪' },
+      { id: 'user-profile', num: '👤', label: 'Meu Perfil', icon: '👤', dynamicUserLabel: true }
+    ];
+
+    const state = {
+      theme: 'default',
+      isAuthenticated: false,
+      activePage: 'menu',
+      authSubView: 'login', // 'login' | 'register' | 'forgot' (carrega somente ao clicar na caixa)
+      settingsUnlocked: false, // controla visibilidade da aba exclusiva de edição de cadastro
+      activeUserId: 2,
+      profileVerified: false,
+      pendingResetUserId: null,
+      editingDishId: null,
+      deletingDishId: null,
+      selectedCategory: 'Todos',
+      boardStatusFilter: 'Todos',
+      orderDeliveryMode: 'Entrega',
+      paymentMethod: 'Cartão',
+      cardSubType: 'Crédito', // 'Crédito' | 'Débito'
+      uploadedDishPhoto: '',
+
+      userTypes: [
+        { id: 'ut1', name: 'Cliente', badgeColor: '#5C3A21', desc: 'Visualiza o cardápio após login, monta a cesta com pagamento presencial, acompanha entrega e pode cancelar.' },
+        { id: 'ut2', name: 'Garçom', badgeColor: '#2E6F40', desc: 'Registra pedidos nas mesas e acompanha preparo, status e recebimento presencial.' },
+        { id: 'ut3', name: 'Cozinha', badgeColor: '#B85D19', desc: 'Visualiza fotos dos pratos, itens, valores e atualiza o preparo dos pedidos.' },
+        { id: 'ut4', name: 'Motorista', badgeColor: '#1E5F74', desc: 'Visualiza endereço de entrega, valor a cobrar presencialmente e usa a API de distância.' },
+        { id: 'ut5', name: 'Administrador', badgeColor: '#E86A24', desc: 'Gerencia categorias, cria pratos com fotos, aplica descontos percentuais e exclui itens.' }
+      ],
+
+      users: [
+        { id: 1, name: 'Ana Paula (Gerente)', email: 'ana.gerente@mesai.com.br', password: '123', cpf: '124.589.320-11', phone: '(85) 99123-4410', role: 'Administrador', sessionToken: null },
+        { id: 2, name: 'Mariana Costa', email: 'mariana.cliente@gmail.com', password: '123', cpf: '458.112.908-77', phone: '(85) 99654-3321', role: 'Cliente', sessionToken: null },
+        { id: 3, name: 'Carlos Mendes', email: 'carlos.garcom@mesai.com.br', password: '123', cpf: '398.741.205-44', phone: '(85) 98842-1190', role: 'Garçom', sessionToken: null },
+        { id: 4, name: 'Chef Roberto Lima', email: 'cozinha@mesai.com.br', password: '123', cpf: '712.604.889-02', phone: '(85) 98711-0098', role: 'Cozinha', sessionToken: null },
+        { id: 5, name: 'Diego Motoboy', email: 'diego.entrega@mesai.com.br', password: '123', cpf: '609.331.472-55', phone: '(85) 99401-7782', role: 'Motorista', sessionToken: null }
+      ],
+
+      categories: ['Bebidas', 'Entradas', 'Guarnições', 'Especiais da Casa'],
+
+      menu: [
+        {
+          id: 101,
+          name: 'Clássico mesaí Duplo',
+          category: 'Especiais da Casa',
+          basePrice: 36.00,
+          discountActive: true,
+          discountPercent: 15,
+          photo: PRESET_PHOTOS.burger,
+          desc: 'Dois blends artesanais de 140g, cheddar maturado, cebola caramelizada no café e maionese defumada.'
+        },
+        {
+          id: 102,
+          name: 'Picanha na Chapa de Ferro',
+          category: 'Especiais da Casa',
+          basePrice: 54.00,
+          discountActive: false,
+          discountPercent: 0,
+          photo: PRESET_PHOTOS.steak,
+          desc: '300g de picanha grelhada na manteiga de garrafa, acompanhada de farofa crocante e vinagrete retrô.'
+        },
+        {
+          id: 103,
+          name: 'Bolinho de Costela & Queijo Coalho',
+          category: 'Entradas',
+          basePrice: 26.00,
+          discountActive: true,
+          discountPercent: 20,
+          photo: PRESET_PHOTOS.entrada,
+          desc: 'Porção com 8 unidades crocantes recheadas com costela desfiada e melaço picante da casa.'
+        },
+        {
+          id: 104,
+          name: 'Fritas Rústicas com Páprica',
+          category: 'Guarnições',
+          basePrice: 18.00,
+          discountActive: false,
+          discountPercent: 0,
+          photo: PRESET_PHOTOS.fries,
+          desc: 'Batatas cortadas à mão, fritas até dourar, finalizadas com alecrim fresco e páprica defumada.'
+        },
+        {
+          id: 105,
+          name: 'Soda Italiana de Tangerina & Gengibre',
+          category: 'Bebidas',
+          basePrice: 14.00,
+          discountActive: false,
+          discountPercent: 0,
+          photo: PRESET_PHOTOS.drink,
+          desc: 'Refrescante xarope artesanal de tangerina, água gaseificada e toque cítrico.'
+        },
+        {
+          id: 106,
+          name: 'Milkshake Café & Caramelo Salgado',
+          category: 'Bebidas',
+          basePrice: 22.00,
+          discountActive: true,
+          discountPercent: 10,
+          photo: PRESET_PHOTOS.shake,
+          desc: 'Sorvete de baunilha batido com espresso intenso, calda de caramelo toffee e chantilly.'
+        }
+      ],
+
+      cart: [
+        { dishId: 101, qty: 1 },
+        { dishId: 105, qty: 1 }
+      ],
+
+      orders: [
+        {
+          id: 1045,
+          userId: 2,
+          deliveryMode: 'Entrega',
+          table: 'Delivery',
+          address: 'Av. Beira Mar, 1420 — Meireles (Apto 302)',
+          distanceKm: 3.4,
+          etaMinutes: 22,
+          deliveryFee: 6.00,
+          paymentMethod: 'Dinheiro',
+          cashGiven: 60.00,
+          changeDue: 9.40,
+          status: 'Em Preparo',
+          notes: 'Ponto da carne ao ponto para bem passada',
+          createdAt: '21:18',
+          items: [
+            { dishId: 101, name: 'Clássico mesaí Duplo', qty: 1, unitPrice: 30.60, photo: PRESET_PHOTOS.burger },
+            { dishId: 105, name: 'Soda Italiana de Tangerina & Gengibre', qty: 1, unitPrice: 14.00, photo: PRESET_PHOTOS.drink }
+          ]
+        },
+        {
+          id: 1046,
+          userId: 3,
+          deliveryMode: 'Mesa',
+          table: 'Mesa 05',
+          address: 'Salão Principal • Mesa 05',
+          distanceKm: 0,
+          etaMinutes: 15,
+          deliveryFee: 0,
+          paymentMethod: 'Cartão (Crédito)',
+          cashGiven: 0,
+          changeDue: 0,
+          status: 'Pendente',
+          notes: 'Trazer pratos extras para dividir',
+          createdAt: '21:26',
+          items: [
+            { dishId: 102, name: 'Picanha na Chapa de Ferro', qty: 1, unitPrice: 54.00, photo: PRESET_PHOTOS.steak },
+            { dishId: 104, name: 'Fritas Rústicas com Páprica', qty: 1, unitPrice: 18.00, photo: PRESET_PHOTOS.fries }
+          ]
+        }
+      ]
+    };
+
+    // =========================================================================
+    // UTILITÁRIOS E ALTERNÂNCIA EXCLUSIVA ENTRE PALETA CARVÃO E CREME
+    // =========================================================================
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function getDishFinalPrice(dish) {
+      if (dish.discountActive && dish.discountPercent > 0) {
+        return Number((dish.basePrice * (1 - dish.discountPercent / 100)).toFixed(2));
+      }
+      return Number(dish.basePrice);
+    }
+
+    function getActiveUser() {
+      return state.users.find(u => u.id === state.activeUserId) || state.users[1];
+    }
+
+    function generateToken(prefix = 'MS') {
+      return `${prefix}-${Math.floor(1000 + Math.random() * 9000)}-${Date.now().toString(36).toUpperCase().slice(-4)}`;
+    }
+
+    function maskCPF(input) {
+      let v = input.value.replace(/\D/g, '').slice(0, 11);
+      v = v.replace(/(\d{3})(\d)/, '$1.$2');
+      v = v.replace(/(\d{3})(\d)/, '$1.$2');
+      v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      input.value = v;
+    }
+
+    function maskPhone(input) {
+      let v = input.value.replace(/\D/g, '').slice(0, 11);
+      if (v.length > 2) v = `(${v.slice(0, 2)}) ${v.slice(2)}`;
+      if (v.length > 10) v = `${v.slice(0, 10)}-${v.slice(10)}`;
+      input.value = v;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'retro-box px-4 py-3 text-xs font-bold flex items-center gap-2 pointer-events-auto';
+      toast.style.borderColor = type === 'error' ? '#991B1B' : 'var(--border-color)';
+      toast.style.backgroundColor = type === 'error' ? '#FEF2F2' : 'var(--bg-card)';
+      toast.style.color = type === 'error' ? '#991B1B' : 'var(--text-on-card)';
+      toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '✓'}</span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3400);
+    }
+
+    function setTheme(themeName) {
+      const validTheme = themeName === 'cream' ? 'cream' : 'default';
+      state.theme = validTheme;
+      document.documentElement.setAttribute('data-theme', validTheme);
+
+      const isCream = validTheme === 'cream';
+      const themeLabel = document.getElementById('current-theme-label');
+      const sidebarBtnText = document.getElementById('sidebar-palette-btn-text');
+      const guestBtnLabel = document.getElementById('guest-palette-btn-label');
+
+      if (themeLabel) themeLabel.textContent = isCream ? 'Creme Retrô' : 'Carvão (#252527)';
+      if (sidebarBtnText) sidebarBtnText.textContent = isCream ? 'Alternar para Carvão' : 'Alternar para Creme';
+      if (guestBtnLabel) guestBtnLabel.textContent = isCream ? 'Paleta: Creme' : 'Paleta: Carvão';
+    }
+
+    function togglePalette() {
+      const nextTheme = state.theme === 'default' ? 'cream' : 'default';
+      setTheme(nextTheme);
+      showToast(`Paleta alterada para ${nextTheme === 'cream' ? 'Creme Retrô' : 'Carvão (#252527)'}!`);
+    }
+
+    // =========================================================================
+    // CONTROLE DE AUTENTICAÇÃO (HOME PAGE APENAS LOGIN -> LIBERA CARDÁPIO APÓS ENTRAR)
+    // =========================================================================
+    function syncAppViewMode() {
+      const guestScreen = document.getElementById('guest-login-screen');
+      const authShell = document.getElementById('authenticated-shell');
+
+      if (!state.isAuthenticated) {
+        guestScreen.classList.remove('hidden');
+        authShell.classList.add('hidden');
+        authShell.classList.remove('flex');
+        renderAuthViewport();
+        renderQuickLoginButtons();
+      } else {
+        guestScreen.classList.add('hidden');
+        authShell.classList.remove('hidden');
+        authShell.classList.add('flex');
+        syncHeaderUser();
+        renderSidebarNavigation();
+        switchPage('menu'); // Após login, abre diretamente no Cardápio
+      }
+    }
+
+    function setAuthSubView(mode) {
+      state.authSubView = mode;
+      renderAuthViewport();
+    }
+
+    // Carrega Login por padrão; Cadastro e Esqueci a Senha só carregam ao clicar nas caixas
+    function renderAuthViewport() {
+      const container = document.getElementById('auth-dynamic-viewport');
+      if (!container) return;
+
+      if (state.authSubView === 'login') {
+        container.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex items-center justify-between border-b-2 pb-3" style="border-color: var(--border-color);">
+              <div>
+                <span class="font-mono-code text-[10px] uppercase font-bold block" style="color: var(--primary);">Home Page • Acesso Seguro</span>
+                <h3 class="font-retro text-2xl font-black">Entrar no mesaí</h3>
+              </div>
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-200 text-emerald-950 border border-black/30">
+                1 Sessão / Conta
+              </span>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-mono-code uppercase font-bold mb-1">E-mail ou CPF</label>
+                <input type="text" id="login-identifier" required class="retro-input w-full text-sm" placeholder="mariana.cliente@gmail.com" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono-code uppercase font-bold mb-1">Senha</label>
+                <input type="password" id="login-password" required class="retro-input w-full text-sm" placeholder="••••••" />
+              </div>
+              <button type="submit" class="retro-btn retro-btn-primary w-full py-3 text-sm uppercase tracking-wider">
+                Entrar e Acessar Cardápio →
+              </button>
+            </form>
+
+            <!-- CAIXAS CLICÁVEIS: CADASTRO E ESQUECI SENHA SÓ CARREGAM AO CLICAR AQUI -->
+            <div class="pt-3 space-y-2.5">
+              <div onclick="setAuthSubView('register')" role="button" tabindex="0"
+                   class="p-3.5 rounded-lg border-2 cursor-pointer flex items-center justify-between transition-transform hover:-translate-y-0.5"
+                   style="background-color: var(--bg-card-alt); border-color: var(--border-color);">
+                <div>
+                  <span class="block text-sm font-bold">Não tem conta? Criar Novo Cadastro</span>
+                  <span class="text-xs" style="color: var(--text-on-card-muted);">Clique nesta caixa para carregar o formulário de registro</span>
+                </div>
+                <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded text-white" style="background-color: var(--secondary);">Abrir →</span>
+              </div>
+
+              <div onclick="setAuthSubView('forgot')" role="button" tabindex="0"
+                   class="p-3.5 rounded-lg border-2 cursor-pointer flex items-center justify-between transition-transform hover:-translate-y-0.5 bg-white"
+                   style="border-color: var(--border-color);">
+                <div>
+                  <span class="block text-sm font-bold">Esqueci minha senha</span>
+                  <span class="text-xs" style="color: var(--text-on-card-muted);">Clique nesta caixa para receber o link único de recuperação</span>
+                </div>
+                <span class="font-mono-code text-xs font-bold underline" style="color: var(--primary);">Recuperar →</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.authSubView === 'register') {
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b-2 pb-3" style="border-color: var(--border-color);">
+              <div>
+                <span class="font-mono-code text-[10px] uppercase font-bold block" style="color: var(--primary);">Novo Usuário</span>
+                <h3 class="font-retro text-2xl font-black">Criar Cadastro mesaí</h3>
+              </div>
+              <button type="button" onclick="setAuthSubView('login')" class="retro-btn px-3 py-1.5 text-xs bg-white text-black">
+                ← Voltar ao Login
+              </button>
+            </div>
+
+            <form onsubmit="handleRegister(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-mono-code uppercase font-bold mb-1">Nome Completo *</label>
+                <input type="text" id="reg-name" required class="retro-input w-full text-sm" placeholder="Ex: João Pedro Silva" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-mono-code uppercase font-bold mb-1">E-mail *</label>
+                  <input type="email" id="reg-email" required class="retro-input w-full text-sm" placeholder="joao@email.com" />
+                </div>
+                <div>
+                  <label class="block text-xs font-mono-code uppercase font-bold mb-1">Senha *</label>
+                  <input type="password" id="reg-password" required class="retro-input w-full text-sm" placeholder="Crie uma senha" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-mono-code uppercase font-bold mb-1">CPF *</label>
+                  <input type="text" id="reg-cpf" required oninput="maskCPF(this)" class="retro-input w-full text-sm font-mono-code" placeholder="000.000.000-00" />
+                </div>
+                <div>
+                  <label class="block text-xs font-mono-code uppercase font-bold mb-1">Telefone *</label>
+                  <input type="text" id="reg-phone" required oninput="maskPhone(this)" class="retro-input w-full text-sm font-mono-code" placeholder="(85) 99999-0000" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-mono-code uppercase font-bold mb-1">Tipo de Usuário</label>
+                <select id="reg-role" class="retro-input w-full text-sm">
+                  <option value="Cliente">Cliente</option>
+                  <option value="Garçom">Garçom</option>
+                  <option value="Cozinha">Cozinha</option>
+                  <option value="Motorista">Motorista</option>
+                  <option value="Administrador">Administrador</option>
+                </select>
+              </div>
+              <button type="submit" class="retro-btn retro-btn-primary w-full py-3 text-sm uppercase tracking-wider">
+                ✓ Concluir Cadastro e Entrar
+              </button>
+            </form>
+          </div>
+        `;
+      } else if (state.authSubView === 'forgot') {
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b-2 pb-3" style="border-color: var(--border-color);">
+              <div>
+                <span class="font-mono-code text-[10px] uppercase font-bold block" style="color: var(--primary);">Segurança por Link Único</span>
+                <h3 class="font-retro text-2xl font-black">Recuperar Senha</h3>
+              </div>
+              <button type="button" onclick="setAuthSubView('login')" class="retro-btn px-3 py-1.5 text-xs bg-white text-black">
+                ← Voltar ao Login
+              </button>
+            </div>
+
+            <p class="text-xs leading-relaxed" style="color: var(--text-on-card-muted);">
+              Informe o e-mail cadastrado. Geraremos um <strong>link único de autenticação</strong> para você redefinir sua senha com segurança.
+            </p>
+
+            <form onsubmit="handleForgotPassword(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-mono-code uppercase font-bold mb-1">E-mail Cadastrado *</label>
+                <input type="email" id="forgot-email-input" required class="retro-input w-full text-sm" placeholder="mariana.cliente@gmail.com" />
+              </div>
+              <button type="submit" class="retro-btn retro-btn-secondary w-full py-3 text-xs uppercase tracking-wider">
+                ✉️ Enviar Link Único por E-mail
+              </button>
+            </form>
+
+            <div id="reset-password-step-box" class="hidden pt-3 border-t-2 border-dashed border-black/25 space-y-3">
+              <div class="p-2.5 rounded bg-emerald-100 border border-emerald-600 text-xs text-emerald-950 font-bold">
+                ✓ Link único autenticado! Defina sua nova senha abaixo:
+              </div>
+              <div>
+                <label class="block text-xs font-mono-code uppercase font-bold mb-1">Nova Senha</label>
+                <input type="password" id="new-reset-password-input" class="retro-input w-full text-sm" placeholder="Digite a nova senha" />
+              </div>
+              <button type="button" onclick="confirmNewPasswordReset()" class="retro-btn retro-btn-primary w-full py-2.5 text-xs uppercase">
+                Salvar Nova Senha e Voltar ao Login
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderQuickLoginButtons() {
+      const container = document.getElementById('quick-login-list');
+      if (!container) return;
+      container.innerHTML = state.users.map(u => `
+        <button type="button" onclick="quickLoginAs(${u.id})"
+                class="retro-btn px-2.5 py-1.5 text-[11px] flex items-center gap-1.5 bg-white text-black">
+          <span>${u.name.split(' ')[0]}</span>
+          <span class="opacity-70 font-mono-code text-[10px]">(${u.role})</span>
+        </button>
+      `).join('');
+    }
+
+    function quickLoginAs(userId) {
+      const target = state.users.find(u => u.id === userId);
+      if (!target) return;
+
+      state.users.forEach(u => { u.sessionToken = null; });
+      target.sessionToken = generateToken('SID');
+      state.activeUserId = target.id;
+      state.isAuthenticated = true;
+      state.profileVerified = false;
+      state.settingsUnlocked = false;
+
+      syncAppViewMode();
+      showToast(`Bem-vindo(a), ${target.name}! Cardápio liberado.`);
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const identifier = document.getElementById('login-identifier').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value.trim();
+
+      const found = state.users.find(u =>
+        (u.email.toLowerCase() === identifier || u.cpf.replace(/\D/g, '') === identifier.replace(/\D/g, '')) &&
+        u.password === password
+      );
+
+      if (!found) {
+        showToast('E-mail/CPF ou senha inválidos. Dica: use senha "123" nos perfis de teste.', 'error');
+        return;
+      }
+
+      if (found.sessionToken && found.id !== state.activeUserId) {
+        showToast(`Bloqueio Simultâneo: ${found.name} já possui sessão ativa (${found.sessionToken}).`, 'error');
+        return;
+      }
+
+      quickLoginAs(found.id);
+    }
+
+    function logoutUser() {
+      const current = getActiveUser();
+      if (current) current.sessionToken = null;
+      state.isAuthenticated = false;
+      state.settingsUnlocked = false;
+      state.profileVerified = false;
+      state.authSubView = 'login';
+      syncAppViewMode();
+      showToast('Sessão encerrada. Você voltou para a tela de Login.');
+    }
+
+    function handleRegister(event) {
+      event.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value.trim();
+      const cpf = document.getElementById('reg-cpf').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const role = document.getElementById('reg-role').value;
+
+      if (state.users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+        showToast('Este e-mail já está cadastrado no mesaí.', 'error');
+        return;
+      }
+
+      const newUser = {
+        id: Date.now(),
+        name,
+        email,
+        password,
+        cpf,
+        phone,
+        role,
+        sessionToken: null
+      };
+
+      state.users.push(newUser);
+      quickLoginAs(newUser.id);
+      showToast(`Cadastro criado para ${name} (${role})!`);
+    }
+
+    function handleForgotPassword(event) {
+      event.preventDefault();
+      const email = document.getElementById('forgot-email-input').value.trim().toLowerCase();
+      const user = state.users.find(u => u.email.toLowerCase() === email);
+
+      if (!user) {
+        showToast('Nenhum usuário encontrado com este e-mail.', 'error');
+        return;
+      }
+
+      state.pendingResetUserId = user.id;
+      const token = generateToken('RST');
+      openEmailModal({
+        recipient: user.email,
+        subject: 'Redefinição de Senha • Link Único mesaí',
+        body: `Olá, ${user.name}! Recebemos uma solicitação de redefinição de senha. Clique no link único abaixo para liberar o campo de nova senha.`,
+        tokenUrl: `https://mesai.com.br/auth/reset?token=${token}&uid=${user.id}`,
+        onConfirm: () => {
+          closeEmailModal();
+          const box = document.getElementById('reset-password-step-box');
+          if (box) box.classList.remove('hidden');
+          showToast('Link único validado! Digite sua nova senha.');
+        }
+      });
+    }
+
+    function confirmNewPasswordReset() {
+      const newPass = document.getElementById('new-reset-password-input').value.trim();
+      if (!newPass || newPass.length < 3) {
+        showToast('Informe uma nova senha com pelo menos 3 caracteres.', 'error');
+        return;
+      }
+      const user = state.users.find(u => u.id === state.pendingResetUserId);
+      if (user) {
+        user.password = newPass;
+        state.pendingResetUserId = null;
+        setAuthSubView('login');
+        showToast(`Senha de ${user.name} atualizada com sucesso!`);
+      }
+    }
+
+    // =========================================================================
+    // CONFIGURAÇÕES E ABA EXCLUSIVA DE EDIÇÃO DE CADASTRO
+    // =========================================================================
+    function openSettingsAndEditTab() {
+      state.settingsUnlocked = true;
+      renderSidebarNavigation();
+      switchPage('profile-edit');
+      const btnSettings = document.getElementById('btn-sidebar-settings');
+      const statusDot = document.getElementById('settings-status-dot');
+      if (btnSettings) btnSettings.classList.add('active');
+      if (statusDot) statusDot.textContent = 'Ativo';
+    }
+
+    function closeSettingsAndEditTab() {
+      state.settingsUnlocked = false;
+      const btnSettings = document.getElementById('btn-sidebar-settings');
+      const statusDot = document.getElementById('settings-status-dot');
+      if (btnSettings) btnSettings.classList.remove('active');
+      if (statusDot) statusDot.textContent = 'Abrir';
+      renderSidebarNavigation();
+      switchPage('menu');
+    }
+
+    function syncProfileForm() {
+      const user = getActiveUser();
+      if (!user) return;
+      document.getElementById('profile-edit-name').value = user.name;
+      document.getElementById('profile-edit-email').value = user.email;
+      document.getElementById('profile-edit-phone').value = user.phone;
+      document.getElementById('profile-edit-cpf').value = user.cpf;
+      document.getElementById('profile-edit-pass').value = '';
+
+      const fields = ['profile-edit-name', 'profile-edit-email', 'profile-edit-phone', 'profile-edit-cpf', 'profile-edit-pass'];
+      fields.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !state.profileVerified;
+      });
+
+      const badge = document.getElementById('profile-verification-badge');
+      const btnReq = document.getElementById('btn-request-profile-verify');
+      const btnSave = document.getElementById('btn-save-profile');
+
+      if (state.profileVerified) {
+        badge.textContent = '🔓 Edição Liberada';
+        badge.className = 'px-2.5 py-1 rounded font-mono-code text-[10px] font-bold uppercase border border-black bg-emerald-200 text-emerald-950';
+        btnReq.classList.add('hidden');
+        btnSave.classList.remove('hidden');
+      } else {
+        badge.textContent = '🔒 Bloqueado';
+        badge.className = 'px-2.5 py-1 rounded font-mono-code text-[10px] font-bold uppercase border border-black bg-amber-200 text-amber-950';
+        btnReq.classList.remove('hidden');
+        btnSave.classList.add('hidden');
+      }
+    }
+
+    function requestProfileEmailVerification() {
+      const user = getActiveUser();
+      const token = generateToken('VRF');
+      openEmailModal({
+        recipient: user.email,
+        subject: 'Verificação para Alteração Cadastral • mesaí',
+        body: `Olá, ${user.name}! Confirme sua identidade clicando no link único abaixo para desbloquear a edição dos seus dados cadastrais.`,
+        tokenUrl: `https://mesai.com.br/profile/verify?token=${token}&uid=${user.id}`,
+        onConfirm: () => {
+          closeEmailModal();
+          state.profileVerified = true;
+          syncProfileForm();
+          showToast('E-mail verificado! Campos de edição liberados.');
+        }
+      });
+    }
+
+    function handleSaveProfileChanges(event) {
+      event.preventDefault();
+      if (!state.profileVerified) return;
+
+      const user = getActiveUser();
+      user.name = document.getElementById('profile-edit-name').value.trim() || user.name;
+      user.email = document.getElementById('profile-edit-email').value.trim() || user.email;
+      user.phone = document.getElementById('profile-edit-phone').value.trim() || user.phone;
+      user.cpf = document.getElementById('profile-edit-cpf').value.trim() || user.cpf;
+      const newPass = document.getElementById('profile-edit-pass').value.trim();
+      if (newPass) user.password = newPass;
+
+      state.profileVerified = false;
+      syncHeaderUser();
+      syncProfileForm();
+      renderSidebarNavigation();
+      renderUserTypes();
+      showToast('Dados cadastrais atualizados com sucesso!');
+    }
+
+    function openEmailModal({ recipient, subject, body, tokenUrl, onConfirm }) {
+      document.getElementById('email-modal-recipient').textContent = recipient;
+      document.getElementById('email-modal-subject').textContent = subject;
+      document.getElementById('email-modal-body').textContent = body;
+      document.getElementById('email-modal-token-url').textContent = tokenUrl;
+      const btn = document.getElementById('email-modal-action-btn');
+      btn.onclick = onConfirm;
+      document.getElementById('email-link-modal').classList.remove('hidden');
+    }
+
+    function closeEmailModal() {
+      document.getElementById('email-link-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO LATERAL PÓS-LOGIN
+    // =========================================================================
+    function syncHeaderUser() {
+      const user = getActiveUser();
+      document.getElementById('active-user-name').textContent = user.name;
+      document.getElementById('active-user-role-tag').textContent = user.role;
+      document.getElementById('active-session-token').textContent = `SID: #${user.sessionToken || 'MS-8841'}`;
+    }
+
+    function renderSidebarNavigation() {
+      const user = getActiveUser();
+      const allowed = ROLE_PERMISSIONS[user.role] || ['menu'];
+      const nav = document.getElementById('sidebar-nav');
+
+      const visibleTabs = ALL_TABS_META
+        .filter(t => allowed.includes(t.id))
+        .map(t => t.dynamicUserLabel ? { ...t, label: `Perfil • ${user.name}` } : t);
+
+      if (state.settingsUnlocked) {
+        visibleTabs.push({ id: 'profile-edit', num: '⚙️', label: 'Editar Cadastro', icon: '✏️' });
+      }
+
+      document.getElementById('visible-tabs-count').textContent = `${visibleTabs.length} abas`;
+
+      nav.innerHTML = visibleTabs.map(tab => `
+        <button onclick="switchPage('${tab.id}')" data-nav-page="${tab.id}"
+                class="sidebar-tab ${state.activePage === tab.id ? 'active' : ''} w-full text-left px-3.5 py-2.5 flex items-center justify-between text-sm gap-2">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <span class="shrink-0">${tab.icon}</span>
+            <span class="truncate">${tab.label}</span>
+          </span>
+          <span class="font-mono-code text-[10px] opacity-65 shrink-0">${tab.num}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderUserProfilePage() {
+      const user = getActiveUser();
+      if (!user) return;
+      const initials = user.name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(p => p[0].toUpperCase())
+        .join('') || 'MS';
+
+      const userOrdersCount = state.orders.filter(o => o.userId === user.id).length;
+
+      document.getElementById('profile-page-heading').textContent = `Perfil de ${user.name}`;
+      document.getElementById('profile-avatar-initials').textContent = initials;
+      document.getElementById('profile-card-role').textContent = user.role;
+      document.getElementById('profile-card-name').textContent = user.name;
+      document.getElementById('profile-card-session').textContent = `Sessão Única Ativa • #${user.sessionToken || 'MS-8841'}`;
+      document.getElementById('profile-card-email').textContent = user.email;
+      document.getElementById('profile-card-phone').textContent = user.phone;
+      document.getElementById('profile-card-cpf').textContent = user.cpf;
+      document.getElementById('profile-card-orders-count').textContent = `${userOrdersCount} ${userOrdersCount === 1 ? 'pedido' : 'pedidos'}`;
+    }
+
+    function switchPage(pageId) {
+      if (!state.isAuthenticated) return;
+
+      const user = getActiveUser();
+      const allowed = [...(ROLE_PERMISSIONS[user.role] || ['menu'])];
+      if (state.settingsUnlocked) allowed.push('profile-edit');
+
+      const targetPage = allowed.includes(pageId) ? pageId : allowed[0];
+      state.activePage = targetPage;
+
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+      const activeSec = document.getElementById(`page-${targetPage}`);
+      if (activeSec) activeSec.classList.remove('hidden');
+
+      document.querySelectorAll('[data-nav-page]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.navPage === targetPage);
+      });
+
+      const btnSettings = document.getElementById('btn-sidebar-settings');
+      if (btnSettings && targetPage !== 'profile-edit') {
+        btnSettings.classList.remove('active');
+      }
+
+      if (targetPage === 'user-profile') renderUserProfilePage();
+      if (targetPage === 'profile-edit') syncProfileForm();
+      if (targetPage === 'users') renderUserTypes();
+      if (targetPage === 'menu') renderMenu();
+      if (targetPage === 'order-create') renderOrderCreationPage();
+      if (targetPage === 'order-board') renderOrderBoard();
+
+      const sidebar = document.getElementById('sidebar');
+      if (window.innerWidth < 768 && sidebar && !sidebar.classList.contains('hidden')) {
+        sidebar.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // MÓDULO: TIPOS DE USUÁRIOS E CONTROLE DE SESSÃO (ADM)
+    // =========================================================================
+    function renderUserTypes() {
+      const grid = document.getElementById('user-types-grid');
+      if (grid) {
+        grid.innerHTML = state.userTypes.map(ut => `
+          <div class="retro-box p-4 flex flex-col justify-between gap-3">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded font-mono-code text-[10px] font-bold uppercase text-white mb-2" style="background-color: ${ut.badgeColor};">
+                ${ut.name}
+              </span>
+              <p class="text-xs leading-relaxed" style="color: var(--text-on-card-muted);">${ut.desc}</p>
+            </div>
+            <div class="pt-2 border-t border-black/15 text-[10px] font-mono-code font-bold">
+              Abas: ${(ROLE_PERMISSIONS[ut.name] || []).length} módulos
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const table = document.getElementById('registered-users-table');
+      const totalBadge = document.getElementById('total-users-badge');
+      if (totalBadge) totalBadge.textContent = `${state.users.length} usuários`;
+
+      if (table) {
+        table.innerHTML = state.users.map(u => `
+          <tr class="text-xs">
+            <td class="py-3 pr-3">
+              <div class="font-bold">${u.name}</div>
+              <div class="font-mono-code text-[11px] opacity-70">${u.email}</div>
+            </td>
+            <td class="py-3 px-3 font-mono-code text-[11px]">
+              <div>CPF: ${u.cpf}</div>
+              <div>Tel: ${u.phone}</div>
+            </td>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 rounded font-mono-code text-[10px] font-bold uppercase text-white" style="background-color: var(--secondary);">
+                ${u.role}
+              </span>
+            </td>
+            <td class="py-3 px-3 font-mono-code text-[11px]">
+              ${u.sessionToken ? `<span class="text-emerald-700 font-bold">● Ativa (${u.sessionToken})</span>` : '<span class="opacity-50">Offline</span>'}
+            </td>
+            <td class="py-3 pl-3 text-right">
+              <button onclick="quickLoginAs(${u.id})" class="retro-btn px-2.5 py-1 text-[11px] bg-white text-black">
+                Alternar
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // MÓDULO: CARDÁPIO, CATEGORIAS, DESCONTOS E EXCLUSÃO CONFIRMADA
+    // =========================================================================
+    function renderMenu() {
+      const user = getActiveUser();
+      const isManager = user.role === 'Administrador';
+      const managerControls = document.getElementById('manager-menu-controls');
+      if (managerControls) {
+        managerControls.classList.toggle('hidden', !isManager);
+      }
+
+      const catSelect = document.getElementById('dish-category-select');
+      if (catSelect) {
+        catSelect.innerHTML = state.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+
+      const filterBar = document.getElementById('menu-category-filters');
+      const discountCount = state.menu.filter(d => d.discountActive && d.discountPercent > 0).length;
+      const filterOptions = ['Todos', ...state.categories, `Descontos (${discountCount})`];
+
+      if (filterBar) {
+        filterBar.innerHTML = filterOptions.map(cat => {
+          const cleanKey = cat.startsWith('Descontos') ? 'Descontos' : cat;
+          const isActive = state.selectedCategory === cleanKey;
+          return `
+            <button onclick="setMenuCategoryFilter('${cleanKey}')"
+                    class="retro-btn ${isActive ? 'retro-btn-primary' : 'bg-white text-black'} px-3.5 py-2 text-xs">
+              ${cleanKey === 'Descontos' ? '🏷️ ' + cat : cat}
+            </button>
+          `;
+        }).join('');
+      }
+
+      let items = state.menu;
+      if (state.selectedCategory === 'Descontos') {
+        items = items.filter(d => d.discountActive && d.discountPercent > 0);
+      } else if (state.selectedCategory !== 'Todos') {
+        items = items.filter(d => d.category === state.selectedCategory);
+      }
+
+      const grid = document.getElementById('menu-items-grid');
+      if (!grid) return;
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full retro-box p-8 text-center">
+            <p class="font-retro text-xl font-black">Nenhum prato encontrado nesta categoria.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = items.map(dish => {
+        const finalPrice = getDishFinalPrice(dish);
+        const hasDiscount = dish.discountActive && dish.discountPercent > 0;
+        return `
+          <article class="retro-box overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative h-44 w-full border-b-2 overflow-hidden bg-neutral-900" style="border-color: var(--border-color);">
+                <img src="${dish.photo || FALLBACK_DISH_IMG}" alt="${dish.name}"
+                     onerror="this.onerror=null;this.src='${FALLBACK_DISH_IMG}';"
+                     class="w-full h-full object-cover" />
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded font-mono-code text-[10px] font-bold uppercase text-white border border-black"
+                      style="background-color: var(--secondary);">
+                  ${dish.category}
+                </span>
+                ${hasDiscount ? `
+                  <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded font-mono-code text-xs font-bold text-white border border-black"
+                        style="background-color: var(--primary);">
+                    -${dish.discountPercent}% OFF
+                  </span>
+                ` : ''}
+              </div>
+
+              <div class="p-5 space-y-2">
+                <h3 class="font-retro text-xl font-black leading-snug">${dish.name}</h3>
+                <p class="text-xs leading-relaxed" style="color: var(--text-on-card-muted);">${dish.desc}</p>
+              </div>
+            </div>
+
+            <div class="px-5 pb-5 pt-2 space-y-3">
+              <div class="ticket-divider"></div>
+              <div class="flex items-end justify-between pt-1">
+                <div>
+                  ${hasDiscount ? `<span class="text-xs line-through opacity-60 font-mono-code block">${formatBRL(dish.basePrice)}</span>` : ''}
+                  <span class="font-retro text-2xl font-black" style="color: var(--primary);">${formatBRL(finalPrice)}</span>
+                </div>
+                <button onclick="addToCart(${dish.id})" class="retro-btn retro-btn-primary px-3.5 py-2 text-xs">
+                  + Adicionar à Cesta
+                </button>
+              </div>
+
+              ${isManager ? `
+                <div class="pt-2 border-t border-black/15 flex items-center justify-between gap-2">
+                  <button onclick="openDiscountModal(${dish.id})" class="retro-btn retro-btn-secondary flex-1 py-1.5 text-[11px]">
+                    🏷️ Preço / Desconto
+                  </button>
+                  <button onclick="openDeleteModal(${dish.id})" class="retro-btn px-2.5 py-1.5 text-[11px] bg-red-600 text-white" title="Excluir Prato">
+                    🗑️
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function setMenuCategoryFilter(cat) {
+      state.selectedCategory = cat;
+      renderMenu();
+    }
+
+    function handleAddCategory(event) {
+      event.preventDefault();
+      const input = document.getElementById('new-category-name');
+      const name = input.value.trim();
+      if (!name) return;
+      if (state.categories.some(c => c.toLowerCase() === name.toLowerCase())) {
+        showToast('Essa categoria já existe.', 'error');
+        return;
+      }
+      state.categories.push(name);
+      input.value = '';
+      renderMenu();
+      showToast(`Categoria "${name}" criada!`);
+    }
+
+    function handleDishFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        state.uploadedDishPhoto = e.target.result;
+        showToast('Imagem do prato carregada!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAddDish(event) {
+      event.preventDefault();
+      const name = document.getElementById('dish-name-input').value.trim();
+      const basePrice = parseFloat(document.getElementById('dish-price-input').value);
+      const category = document.getElementById('dish-category-select').value;
+      const urlPhoto = document.getElementById('dish-photo-url').value.trim();
+      const desc = document.getElementById('dish-desc-input').value.trim();
+
+      const photo = state.uploadedDishPhoto || urlPhoto || PRESET_PHOTOS.burger;
+
+      state.menu.unshift({
+        id: Date.now(),
+        name,
+        category,
+        basePrice,
+        discountActive: false,
+        discountPercent: 0,
+        photo,
+        desc
+      });
+
+      state.uploadedDishPhoto = '';
+      event.target.reset();
+      renderMenu();
+      showToast(`Prato "${name}" adicionado ao cardápio!`);
+    }
+
+    function openDiscountModal(dishId) {
+      const dish = state.menu.find(d => d.id === dishId);
+      if (!dish) return;
+      state.editingDishId = dish.id;
+      document.getElementById('discount-modal-dish-name').textContent = dish.name;
+      document.getElementById('modal-base-price').value = dish.basePrice.toFixed(2);
+      document.getElementById('modal-discount-active').checked = dish.discountActive;
+      document.getElementById('modal-discount-percent').value = dish.discountPercent || 15;
+      previewDiscountCalculation();
+      document.getElementById('discount-dish-modal').classList.remove('hidden');
+    }
+
+    function closeDiscountModal() {
+      document.getElementById('discount-dish-modal').classList.add('hidden');
+      state.editingDishId = null;
+    }
+
+    function previewDiscountCalculation() {
+      const base = parseFloat(document.getElementById('modal-base-price').value) || 0;
+      const active = document.getElementById('modal-discount-active').checked;
+      const percent = parseInt(document.getElementById('modal-discount-percent').value, 10) || 0;
+
+      document.getElementById('modal-discount-percent-label').textContent = `${percent}%`;
+      const finalVal = active ? base * (1 - percent / 100) : base;
+
+      document.getElementById('modal-old-price-preview').textContent = active ? formatBRL(base) : '';
+      document.getElementById('modal-final-price-preview').textContent = formatBRL(finalVal);
+    }
+
+    function saveDishPricing() {
+      const dish = state.menu.find(d => d.id === state.editingDishId);
+      if (!dish) return;
+      dish.basePrice = Math.max(1, parseFloat(document.getElementById('modal-base-price').value) || dish.basePrice);
+      dish.discountActive = document.getElementById('modal-discount-active').checked;
+      dish.discountPercent = dish.discountActive ? parseInt(document.getElementById('modal-discount-percent').value, 10) : 0;
+
+      closeDiscountModal();
+      renderMenu();
+      showToast(`Preços de "${dish.name}" atualizados!`);
+    }
+
+    function openDeleteModal(dishId) {
+      const dish = state.menu.find(d => d.id === dishId);
+      if (!dish) return;
+      state.deletingDishId = dish.id;
+      document.getElementById('delete-dish-target-name').textContent = dish.name;
+      document.getElementById('delete-confirm-input').value = '';
+      document.getElementById('confirm-delete-dish-btn').disabled = true;
+      document.getElementById('delete-dish-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('delete-dish-modal').classList.add('hidden');
+      state.deletingDishId = null;
+    }
+
+    function validateDeleteInput() {
+      const val = document.getElementById('delete-confirm-input').value.trim().toUpperCase();
+      document.getElementById('confirm-delete-dish-btn').disabled = val !== 'EXCLUIR';
+    }
+
+    function executeDeleteDish() {
+      const dish = state.menu.find(d => d.id === state.deletingDishId);
+      if (!dish) return;
+      state.menu = state.menu.filter(d => d.id !== state.deletingDishId);
+      state.cart = state.cart.filter(c => c.dishId !== state.deletingDishId);
+      closeDeleteModal();
+      renderMenu();
+      showToast(`Prato "${dish.name}" excluído do cardápio.`);
+    }
+
+    // =========================================================================
+    // MÓDULO: CESTA, PAGAMENTO PRESENCIAL, TROCO, ENTREGA E CANCELAMENTO
+    // =========================================================================
+    function addToCart(dishId) {
+      const existing = state.cart.find(item => item.dishId === dishId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({ dishId, qty: 1 });
+      }
+      const dish = state.menu.find(d => d.id === dishId);
+      showToast(`"${dish ? dish.name : 'Item'}" adicionado à cesta!`);
+      if (state.activePage === 'order-create') {
+        renderCart();
+      }
+    }
+
+    function updateCartQty(dishId, delta) {
+      const item = state.cart.find(i => i.dishId === dishId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        state.cart = state.cart.filter(i => i.dishId !== dishId);
+      }
+      renderCart();
+    }
+
+    function calculateRouteMetrics(street, neighborhood) {
+      const text = `${street} ${neighborhood}`.trim();
+      const seed = text.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+      const km = Number((1.8 + (seed % 65) / 10).toFixed(1));
+      const etaMinutes = Math.round(12 + km * 3.2);
+      const fee = Number((4.0 + Math.floor(km) * 0.8).toFixed(2));
+      return { km, etaMinutes, fee };
+    }
+
+    function setOrderDeliveryMode(mode) {
+      state.orderDeliveryMode = mode;
+      const isEntrega = mode === 'Entrega';
+
+      document.getElementById('btn-delivery-entrega').className = `retro-btn py-2 text-xs ${isEntrega ? 'retro-btn-primary' : 'bg-white text-black'}`;
+      document.getElementById('btn-delivery-mesa').className = `retro-btn py-2 text-xs ${!isEntrega ? 'retro-btn-primary' : 'bg-white text-black'}`;
+
+      document.getElementById('box-entrega-inputs').classList.toggle('hidden', !isEntrega);
+      document.getElementById('box-mesa-input').classList.toggle('hidden', isEntrega);
+      document.getElementById('delivery-fee-row').classList.toggle('hidden', !isEntrega);
+
+      renderCart();
+    }
+
+    function updateDeliveryEstimate() {
+      const street = document.getElementById('deliv-street').value;
+      const neigh = document.getElementById('deliv-neighborhood').value;
+      const metrics = calculateRouteMetrics(street, neigh);
+      const preview = document.getElementById('delivery-distance-preview');
+      if (preview) {
+        preview.textContent = `${metrics.km} km • ~${metrics.etaMinutes} min`;
+      }
+      renderCart();
+    }
+
+    function selectPaymentMethod(method) {
+      state.paymentMethod = method;
+      document.querySelectorAll('.pay-option-btn').forEach(btn => {
+        const active = btn.dataset.payBtn === method;
+        btn.className = `pay-option-btn retro-btn py-2 px-2 text-xs text-center ${active ? 'retro-btn-primary' : 'bg-white text-black'}`;
+      });
+
+      const infoBox = document.getElementById('presencial-payment-info');
+      const cashBox = document.getElementById('cash-change-box');
+      const cardTypeBox = document.getElementById('card-type-box');
+
+      if (method === 'Cartão') {
+        cashBox.classList.add('hidden');
+        cardTypeBox.classList.remove('hidden');
+        infoBox.innerHTML = `<strong>Pagamento Presencial (Cartão de ${state.cardSubType}):</strong> O motorista ou garçom levará a <strong>maquineta</strong> até você na entrega.`;
+      } else if (method === 'PIX') {
+        cashBox.classList.add('hidden');
+        cardTypeBox.classList.add('hidden');
+        infoBox.innerHTML = `<strong>Pagamento Presencial (PIX):</strong> O motorista ou garçom apresentará o <strong>QR Code na maquineta</strong> no momento da entrega.`;
+      } else {
+        cardTypeBox.classList.add('hidden');
+        cashBox.classList.remove('hidden');
+        infoBox.innerHTML = `<strong>Pagamento Presencial (Dinheiro):</strong> Informe o valor em notas abaixo para que o entregador ou garçom leve o <strong>troco exato</strong>.`;
+        updateCashChangePreview();
+      }
+    }
+
+    function selectCardSubType(subType) {
+      state.cardSubType = subType;
+      document.querySelectorAll('.card-sub-btn').forEach(btn => {
+        const active = btn.dataset.cardSub === subType;
+        btn.className = `card-sub-btn retro-btn py-2 text-xs ${active ? 'retro-btn-secondary' : 'bg-white text-black'}`;
+      });
+
+      if (state.paymentMethod === 'Cartão') {
+        const infoBox = document.getElementById('presencial-payment-info');
+        infoBox.innerHTML = `<strong>Pagamento Presencial (Cartão de ${subType}):</strong> O motorista ou garçom levará a <strong>maquineta</strong> até você na entrega.`;
+      }
+    }
+
+    function getCartTotals() {
+      const subtotal = state.cart.reduce((sum, item) => {
+        const dish = state.menu.find(d => d.id === item.dishId);
+        return sum + (dish ? getDishFinalPrice(dish) * item.qty : 0);
+      }, 0);
+
+      let deliveryFee = 0;
+      let routeInfo = { km: 0, etaMinutes: 15, fee: 0 };
+      if (state.orderDeliveryMode === 'Entrega' && subtotal > 0) {
+        const street = document.getElementById('deliv-street')?.value || '';
+        const neigh = document.getElementById('deliv-neighborhood')?.value || '';
+        routeInfo = calculateRouteMetrics(street, neigh);
+        deliveryFee = routeInfo.fee;
+      }
+
+      return {
+        subtotal: Number(subtotal.toFixed(2)),
+        deliveryFee: Number(deliveryFee.toFixed(2)),
+        total: Number((subtotal + deliveryFee).toFixed(2)),
+        routeInfo
+      };
+    }
+
+    function updateCashChangePreview() {
+      const { total } = getCartTotals();
+      const given = parseFloat(document.getElementById('order-cash-given').value) || 0;
+      const label = document.getElementById('cash-change-calculated');
+      if (!label) return;
+
+      if (given <= 0) {
+        label.textContent = 'Informe quanto vai entregar em dinheiro para calcularmos o troco.';
+        label.style.color = 'var(--primary)';
+      } else if (given < total) {
+        label.textContent = `Valor insuficiente! O total do pedido é ${formatBRL(total)}.`;
+        label.style.color = '#B91C1C';
+      } else {
+        const change = given - total;
+        label.textContent = `✓ Entregador levará ${formatBRL(change)} de troco para você.`;
+        label.style.color = '#15803D';
+      }
+    }
+
+    function renderOrderCreationPage() {
+      const userSelect = document.getElementById('order-user-select');
+      if (userSelect) {
+        userSelect.innerHTML = state.users.map(u => `
+          <option value="${u.id}" ${u.id === state.activeUserId ? 'selected' : ''}>${u.name} (${u.role})</option>
+        `).join('');
+      }
+
+      const selector = document.getElementById('order-menu-selector');
+      if (selector) {
+        selector.innerHTML = state.menu.map(dish => {
+          const price = getDishFinalPrice(dish);
+          return `
+            <div class="retro-box p-3.5 flex gap-3 items-center">
+              <img src="${dish.photo || FALLBACK_DISH_IMG}" alt="${dish.name}"
+                   onerror="this.onerror=null;this.src='${FALLBACK_DISH_IMG}';"
+                   class="w-16 h-16 rounded-lg object-cover border border-black shrink-0" />
+              <div class="flex-1 min-w-0">
+                <span class="text-[10px] font-mono-code uppercase opacity-65 block">${dish.category}</span>
+                <h4 class="font-retro font-black text-sm truncate">${dish.name}</h4>
+                <span class="font-mono-code text-xs font-bold" style="color: var(--primary);">${formatBRL(price)}</span>
+              </div>
+              <button onclick="addToCart(${dish.id})" class="retro-btn retro-btn-primary px-3 py-2 text-xs shrink-0">
+                + Cesta
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderCart();
+      renderUserOrderHistory();
+    }
+
+    function renderCart() {
+      const listEl = document.getElementById('cart-items-list');
+      const badgeEl = document.getElementById('cart-items-badge');
+      const totalEl = document.getElementById('cart-total-value');
+      const feeEl = document.getElementById('cart-delivery-fee');
+
+      const totalQty = state.cart.reduce((acc, i) => acc + i.qty, 0);
+      if (badgeEl) badgeEl.textContent = `${totalQty} ${totalQty === 1 ? 'item' : 'itens'}`;
+
+      if (listEl) {
+        if (state.cart.length === 0) {
+          listEl.innerHTML = `<p class="text-xs text-center py-6 opacity-65">Sua cesta está vazia. Adicione pratos ao lado.</p>`;
+        } else {
+          listEl.innerHTML = state.cart.map(item => {
+            const dish = state.menu.find(d => d.id === item.dishId);
+            if (!dish) return '';
+            const unitPrice = getDishFinalPrice(dish);
+            return `
+              <div class="p-2.5 rounded-lg border border-black/20 bg-white flex items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <div class="font-bold truncate">${dish.name}</div>
+                  <div class="font-mono-code text-[11px]" style="color: var(--primary);">${formatBRL(unitPrice * item.qty)}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="updateCartQty(${dish.id}, -1)" class="retro-btn w-6 h-6 text-xs bg-neutral-100 text-black">-</button>
+                  <span class="font-mono-code font-bold w-5 text-center">${item.qty}</span>
+                  <button onclick="updateCartQty(${dish.id}, 1)" class="retro-btn w-6 h-6 text-xs retro-btn-primary">+</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const { deliveryFee, total } = getCartTotals();
+      if (feeEl) feeEl.textContent = formatBRL(deliveryFee);
+      if (totalEl) totalEl.textContent = formatBRL(total);
+      if (state.paymentMethod === 'Dinheiro') updateCashChangePreview();
+    }
+
+    function submitOrder() {
+      if (state.cart.length === 0) {
+        showToast('Adicione pelo menos um prato à cesta antes de finalizar.', 'error');
+        return;
+      }
+
+      const selectedUserId = parseInt(document.getElementById('order-user-select').value, 10) || state.activeUserId;
+      const { deliveryFee, total, routeInfo } = getCartTotals();
+
+      let address = '';
+      let table = 'Delivery';
+      if (state.orderDeliveryMode === 'Entrega') {
+        const street = document.getElementById('deliv-street').value.trim();
+        const num = document.getElementById('deliv-number').value.trim();
+        const neigh = document.getElementById('deliv-neighborhood').value.trim();
+        const comp = document.getElementById('deliv-comp').value.trim();
+        if (!street || !num || !neigh) {
+          showToast('Preencha Rua, Número e Bairro para a entrega.', 'error');
+          return;
+        }
+        address = `${street}, ${num} — ${neigh}${comp ? ` (${comp})` : ''}`;
+      } else {
+        table = document.getElementById('order-table-input').value.trim() || 'Mesa 01';
+        address = `Salão Principal • ${table}`;
+      }
+
+      let cashGiven = 0;
+      let changeDue = 0;
+      if (state.paymentMethod === 'Dinheiro') {
+        cashGiven = parseFloat(document.getElementById('order-cash-given').value) || 0;
+        if (cashGiven < total) {
+          showToast(`Para pagamento em dinheiro, informe um valor igual ou maior que ${formatBRL(total)}.`, 'error');
+          return;
+        }
+        changeDue = Number((cashGiven - total).toFixed(2));
+      }
+
+      const items = state.cart.map(c => {
+        const dish = state.menu.find(d => d.id === c.dishId);
+        return {
+          dishId: dish.id,
+          name: dish.name,
+          qty: c.qty,
+          unitPrice: getDishFinalPrice(dish),
+          photo: dish.photo
+        };
+      });
+      const finalPaymentLabel = state.paymentMethod === 'Cartão'
+        ? `Cartão (${state.cardSubType})`
+        : state.paymentMethod;
+
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const newOrder = {
+        id: Math.floor(1050 + Math.random() * 8900),
+        userId: selectedUserId,
+        deliveryMode: state.orderDeliveryMode,
+        table,
+        address,
+        distanceKm: routeInfo.km,
+        etaMinutes: routeInfo.etaMinutes,
+        deliveryFee,
+        paymentMethod: finalPaymentLabel,
+        cashGiven,
+        changeDue,
+        status: 'Pendente',
+        notes: document.getElementById('order-notes-input').value.trim(),
+        createdAt: timeStr,
+        items
+      };
+
+      state.orders.unshift(newOrder);
+      state.cart = [];
+      document.getElementById('order-notes-input').value = '';
+      renderCart();
+      renderUserOrderHistory();
+      showToast(`Pedido #${newOrder.id} realizado! Tempo estimado: ${newOrder.etaMinutes} min.`);
+    }
+
+    function cancelCustomerOrder(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      if (order.status === 'Entregue' || order.status === 'Cancelado') {
+        showToast('Este pedido não pode mais ser cancelado.', 'error');
+        return;
+      }
+      order.status = 'Cancelado';
+      renderUserOrderHistory();
+      showToast(`Pedido #${order.id} cancelado pelo cliente.`);
+    }
+
+    function renderUserOrderHistory() {
+      const selectedUserId = parseInt(document.getElementById('order-user-select')?.value, 10) || state.activeUserId;
+      const userObj = state.users.find(u => u.id === selectedUserId) || getActiveUser();
+
+      const titleEl = document.getElementById('history-user-title');
+      if (titleEl) titleEl.textContent = userObj.name;
+
+      const userOrders = state.orders.filter(o => o.userId === selectedUserId);
+      const countEl = document.getElementById('user-orders-count');
+      if (countEl) countEl.textContent = `${userOrders.length} ${userOrders.length === 1 ? 'pedido' : 'pedidos'}`;
+
+      // Painel de acompanhamento em tempo real do último pedido ativo
+      const trackerContainer = document.getElementById('active-order-tracker-container');
+      const latestActive = userOrders.find(o => o.status !== 'Entregue' && o.status !== 'Cancelado');
+
+      if (trackerContainer) {
+        if (!latestActive) {
+          trackerContainer.innerHTML = '';
+        } else {
+          const orderTotal = latestActive.items.reduce((s, i) => s + i.unitPrice * i.qty, 0) + (latestActive.deliveryFee || 0);
+          trackerContainer.innerHTML = `
+            <div class="retro-box p-5 border-2" style="background-color: var(--bg-card-alt);">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded font-mono-code text-xs font-bold uppercase text-white" style="background-color: var(--primary);">
+                      Pedido Ativo #${latestActive.id}
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded font-mono-code text-xs font-bold uppercase bg-amber-200 text-amber-950 border border-black/30">
+                      Status: ${latestActive.status}
+                    </span>
+                    <span class="font-mono-code text-xs font-bold text-emerald-800">
+                      ⏱️ Previsão: ~${latestActive.etaMinutes} min ${latestActive.distanceKm > 0 ? `(${latestActive.distanceKm} km)` : ''}
+                    </span>
+                  </div>
+                  <div class="text-xs">
+                    <strong>Origem:</strong> Rua Dragão do Mar, 410 (mesaí) → <strong>Destino:</strong> ${latestActive.address}
+                  </div>
+                  <div class="text-xs font-mono-code">
+                    <strong>Pagamento Presencial (${latestActive.paymentMethod}):</strong> ${formatBRL(orderTotal)}
+                    ${latestActive.paymentMethod === 'Dinheiro' ? ` • Entregar ${formatBRL(latestActive.cashGiven)} (Troco: ${formatBRL(latestActive.changeDue)})` : ' • Levar maquineta'}
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button onclick="cancelCustomerOrder(${latestActive.id})" class="retro-btn px-4 py-2.5 text-xs bg-red-600 text-white uppercase">
+                    ✕ Cancelar Pedido
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      const grid = document.getElementById('user-order-history-grid');
+      if (!grid) return;
+
+      if (userOrders.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full retro-box p-6 text-center text-sm opacity-75">
+            Nenhum pedido realizado por este usuário ainda.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = userOrders.map(order => {
+        const total = order.items.reduce((s, i) => s + i.unitPrice * i.qty, 0) + (order.deliveryFee || 0);
+        const canCancel = order.status !== 'Entregue' && order.status !== 'Cancelado';
+        return `
+          <div class="retro-box p-5 flex flex-col justify-between gap-3">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between border-b border-black/15 pb-2">
+                <span class="font-mono-code text-xs font-bold">Comanda #${order.id} • ${order.createdAt}</span>
+                <span class="px-2 py-0.5 rounded font-mono-code text-[10px] font-bold uppercase ${order.status === 'Cancelado' ? 'bg-red-600 text-white' : 'bg-amber-200 text-amber-950'}">
+                  ${order.status}
+                </span>
+              </div>
+
+              <div class="space-y-1 text-xs">
+                ${order.items.map(i => `
+                  <div class="flex justify-between">
+                    <span>${i.qty}x ${i.name}</span>
+                    <span class="font-mono-code">${formatBRL(i.unitPrice * i.qty)}</span>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="p-2.5 rounded bg-white border border-black/20 text-[11px] space-y-1">
+                <div><strong>Local:</strong> ${order.address}</div>
+                <div><strong>Tempo Est.:</strong> ~${order.etaMinutes} min ${order.distanceKm > 0 ? `(${order.distanceKm} km)` : ''}</div>
+                <div><strong>Pgto Presencial:</strong> ${order.paymentMethod} ${order.paymentMethod === 'Dinheiro' ? `(Troco: ${formatBRL(order.changeDue)})` : '(Maquineta)'}</div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-black/15 flex items-center justify-between">
+              <span class="font-retro text-xl font-black" style="color: var(--primary);">${formatBRL(total)}</span>
+              ${canCancel ? `
+                <button onclick="cancelCustomerOrder(${order.id})" class="retro-btn px-3 py-1.5 text-[11px] bg-red-600 text-white">
+                  Cancelar
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // MÓDULO: PAINEL OPERACIONAL DE PEDIDOS, STATUS E API DO MOTORISTA
+    // =========================================================================
+    function filterBoardStatus(status) {
+      state.boardStatusFilter = status;
+      document.querySelectorAll('.status-filter-btn').forEach(btn => {
+        const active = btn.textContent.trim() === status;
+        btn.className = `status-filter-btn retro-btn px-3 py-1.5 text-xs ${active ? 'retro-btn-primary' : 'bg-white text-black'}`;
+      });
+      renderOrderBoard();
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.status = newStatus;
+      renderOrderBoard();
+      showToast(`Comanda #${orderId} atualizada para "${newStatus}".`);
+    }
+
+    function runDistanceApiCalculation() {
+      const select = document.getElementById('api-delivery-order-select');
+      const orderId = parseInt(select?.value, 10);
+      const order = state.orders.find(o => o.id === orderId) || state.orders.find(o => o.deliveryMode === 'Entrega');
+      if (!order) return;
+
+      const customer = state.users.find(u => u.id === order.userId);
+      document.getElementById('api-dest-address').textContent = order.address;
+      document.getElementById('api-dest-customer').textContent = `Pedido #${order.id} • ${customer ? customer.name : 'Cliente'}`;
+      document.getElementById('api-metric-km').textContent = `${order.distanceKm || 3.4} km`;
+      document.getElementById('api-metric-time').textContent = `${order.etaMinutes || 14} min`;
+      document.getElementById('api-metric-fee').textContent = formatBRL(order.deliveryFee || 6.00);
+    }
+
+    function renderOrderBoard() {
+      const user = getActiveUser();
+      const showDriverApi = user.role === 'Motorista' || user.role === 'Administrador';
+      const apiPanel = document.getElementById('driver-distance-api-panel');
+
+      if (apiPanel) {
+        apiPanel.classList.toggle('hidden', !showDriverApi);
+        if (showDriverApi) {
+          const deliveryOrders = state.orders.filter(o => o.deliveryMode === 'Entrega');
+          const select = document.getElementById('api-delivery-order-select');
+          if (select) {
+            select.innerHTML = deliveryOrders.map(o => `<option value="${o.id}">Pedido #${o.id} — ${o.address}</option>`).join('');
+            runDistanceApiCalculation();
+          }
+        }
+      }
+
+      const statuses = ['Pendente', 'Em Preparo', 'Pronto', 'Saiu para Entrega', 'Entregue'];
+      const kpisEl = document.getElementById('board-kpis');
+      if (kpisEl) {
+        kpisEl.innerHTML = statuses.map(st => {
+          const count = state.orders.filter(o => o.status === st).length;
+          return `
+            <div class="retro-box p-3 text-center">
+              <span class="block font-mono-code text-[10px] uppercase opacity-70">${st}</span>
+              <strong class="font-retro text-2xl font-black" style="color: var(--primary);">${count}</strong>
+            </div>
+          `;
+        }).join('');
+      }
+
+      let filtered = state.orders;
+      if (user.role === 'Motorista') {
+        filtered = filtered.filter(o => o.deliveryMode === 'Entrega');
+      }
+      if (state.boardStatusFilter !== 'Todos') {
+        filtered = filtered.filter(o => o.status === state.boardStatusFilter);
+      }
+
+      const grid = document.getElementById('all-orders-board-grid');
+      if (!grid) return;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full retro-box p-8 text-center font-retro text-xl font-black">Nenhum pedido neste filtro.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(order => {
+        const customer = state.users.find(u => u.id === order.userId);
+        const total = order.items.reduce((s, i) => s + i.unitPrice * i.qty, 0) + (order.deliveryFee || 0);
+        return `
+          <div class="retro-box p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between border-b-2 pb-2" style="border-color: var(--border-color);">
+                <div>
+                  <span class="font-mono-code text-xs font-bold">#${order.id} • ${order.createdAt}</span>
+                  <div class="text-xs font-bold">${customer ? customer.name : 'Cliente'}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded font-mono-code text-[10px] font-bold uppercase text-white" style="background-color: var(--secondary);">
+                  ${order.deliveryMode}
+                </span>
+              </div>
+
+              <div class="space-y-2">
+                ${order.items.map(i => `
+                  <div class="flex items-center gap-2.5 text-xs">
+                    <img src="${i.photo || FALLBACK_DISH_IMG}" onerror="this.onerror=null;this.src='${FALLBACK_DISH_IMG}';"
+                         class="w-10 h-10 rounded object-cover border border-black shrink-0" />
+                    <div class="flex-1 min-w-0">
+                      <div class="font-bold truncate">${i.qty}x ${i.name}</div>
+                      <div class="font-mono-code text-[11px]" style="color: var(--primary);">${formatBRL(i.unitPrice * i.qty)}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="p-2.5 rounded bg-white border border-black/20 text-[11px] space-y-1">
+                <div><strong>Destino:</strong> ${order.address}</div>
+                <div><strong>Cobrar Presencialmente (${order.paymentMethod}):</strong> <strong style="color: var(--primary);">${formatBRL(total)}</strong>
+                  ${order.paymentMethod === 'Dinheiro' ? ` • Levar troco de ${formatBRL(order.changeDue)}` : ' • Levar maquineta'}
+                </div>
+                ${order.notes ? `<div class="text-amber-900"><strong>Obs:</strong> ${order.notes}</div>` : ''}
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-black/15 space-y-2">
+              <div class="flex items-center justify-between text-xs font-mono-code">
+                <span>Status Atual:</span>
+                <strong>${order.status}</strong>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${statuses.map(st => `
+                  <button onclick="updateOrderStatus(${order.id}, '${st}')"
+                          class="retro-btn px-2 py-1 text-[10px] ${order.status === st ? 'retro-btn-primary' : 'bg-white text-black'}">
+                    ${st}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // INICIALIZAÇÃO DO SITE (COMEÇA NA HOME PAGE DE LOGIN)
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const sidebar = document.getElementById('sidebar');
+      if (mobileBtn && sidebar) {
+        mobileBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('flex');
+        });
+      }
+
+      setTheme('default');
+      syncAppViewMode();
+    });
+  </script>
+</body>
+</html>
